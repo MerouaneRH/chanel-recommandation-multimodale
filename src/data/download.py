@@ -103,10 +103,10 @@ def _get_with_retries(url: str, cfg: dict) -> bytes:
     last_exc: Exception | None = None
     for attempt in range(dl["retries"] + 1):
         try:
-            resp = requests.get(url, timeout=dl["timeout_s"], stream=True,
-                                headers={"User-Agent": dl["user_agent"]})
-            resp.raise_for_status()
-            data = resp.raw.read(dl["max_image_bytes"] + 1, decode_content=True)
+            with requests.get(url, timeout=dl["timeout_s"], stream=True,
+                              headers={"User-Agent": dl["user_agent"]}) as resp:
+                resp.raise_for_status()
+                data = resp.raw.read(dl["max_image_bytes"] + 1, decode_content=True)
             if len(data) > dl["max_image_bytes"]:
                 raise ValueError("image larger than max_image_bytes")
             return data

@@ -64,6 +64,29 @@ def image_matches_item(itemurl: str | None, imageurl: str | None, prefix: int = 
     return m.group(1).lower()[:prefix] in str(imageurl).rsplit("/", 1)[-1].lower()
 
 
+# German URL section of chanel.com -> category1_code it should belong to
+URL_SECTION_CATEGORY = {
+    "mode": "FASHION", "parfum": "FRAGRANCE", "schmuck": "JEWELRY", "brillen": "EYEWEAR",
+    "make-up": "MAKEUP", "hautpflege": "SKINCARE", "uhren": "WATCHES",
+}
+
+
+def url_section(itemurl: str | None) -> str:
+    """Site section of the product page, e.g. ".../de/uhren/p/H5201/..." -> "uhren"."""
+    m = re.search(r"chanel\.com/[a-z]{2}/([^/]+)/p/", str(itemurl or ""))
+    return m.group(1) if m else ""
+
+
+def dedup_corpus(texts: pd.Series) -> tuple[list[str], np.ndarray]:
+    """Unique non-empty texts and, for each row, the index of its text in
+    that list (-1 for empty). Text models are fitted on the unique texts so
+    that repeated titles do not skew IDF weights or word2vec training; every
+    product keeps its own row and gets the vector of its text."""
+    uniques = sorted(t for t in texts.unique() if t)
+    pos = {t: i for i, t in enumerate(uniques)}
+    return uniques, np.array([pos.get(t, -1) for t in texts], dtype=np.int64)
+
+
 def enriched_text(title_clean: str, name: str) -> str:
     """Decision D2 variant (b): product name followed by the cleaned title."""
     return ", ".join(part for part in (name, title_clean) if part)
@@ -122,6 +145,15 @@ def find_visual_duplicates(hashes: pd.Series, max_distance: int) -> pd.Series:
     return group
 
 
+def dup_distance(hashes: pd.Series, dup_of: pd.Series) -> pd.Series:
+    """Hamming distance between each image and the image it duplicates (<NA> if none).
+    0 = the same photo; 1 to max_distance = a near-identical image."""
+    out = pd.Series(pd.NA, index=hashes.index, dtype="Int64")
+    for j, i in dup_of.dropna().items():
+        out[j] = hamming(int(hashes[j], 16), int(hashes[int(i)], 16))
+    return out
+
+
 # ------------------------------------------------------------------------ pipeline
 def build_products() -> pd.DataFrame:
     cfg = load_config()
@@ -140,6 +172,12 @@ def build_products() -> pd.DataFrame:
     df["title_is_dup"] = df["title_clean"].ne("") & df.duplicated("title_clean", keep="first")
     df["imageurl_missing"] = df["imageurl"].str.rstrip("/").str.lower().str.endswith("n.a.")
     df["img_matches_item"] = [image_matches_item(i, u) for i, u in zip(df.itemurl, df.imageurl)]
+    df["url_section"] = df["itemurl"].map(url_section)
+    df["section_matches_category"] = (df["url_section"].map(URL_SECTION_CATEGORY)
+                                      == df["category1_code"])
+    # Several SKUs (distinct item codes) share the same name, title and price:
+    # colour or size variants. They stay in the catalogue but are flagged.
+    df["text_twin"] = df.duplicated(["url_name", "title_clean", "price"], keep=False)
 
     ok = manifest[manifest["status"] == "ok"][["imageurl", "file", "format", "width", "height"]]
     df = df.merge(ok.rename(columns={"file": "image_path", "format": "img_format",
@@ -155,12 +193,15 @@ def build_products() -> pd.DataFrame:
     df["img_dup_of"] = find_visual_duplicates(df["img_dhash"],
                                               cfg["image"]["dup_hash_max_distance"])
     df["img_is_dup"] = df["img_dup_of"].notna()
+    df["img_dup_distance"] = dup_distance(df["img_dhash"], df["img_dup_of"])
     # Same photo (identical dHash) used for several products, e.g. one runway
     # look shown for both the jacket and the trousers. Image search cannot tell
     # these products apart.
     shared = df["img_dhash"].notna() & df.duplicated("img_dhash", keep=False)
     df["img_shared_photo"] = shared
     df["img_photo_group"] = df["img_dhash"].where(shared)
+    # Near-duplicate = similar image but not a shared photo (distance 1..max_distance)
+    df["img_near_dup"] = df["img_dup_distance"].fillna(0).gt(0) & ~shared
     return df.reset_index(drop=True)
 
 
@@ -171,7 +212,7 @@ def main() -> None:
     df.to_parquet(out, index=False)
     print(f"{len(df)} products -> {out}")
     print(f"with image: {df.has_image.sum()} ({df.has_image.mean():.1%}); "
-          f"visual duplicates: {df.img_is_dup.sum()}")
+          f"shared photos: {df.img_shared_photo.sum()}; near-duplicates: {df.img_near_dup.sum()}")
     print(f"missing titles: {df.title_missing.sum()}; duplicate titles: {df.title_is_dup.sum()}")
 
 

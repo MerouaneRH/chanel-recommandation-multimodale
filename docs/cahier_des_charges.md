@@ -27,7 +27,7 @@ Preuves : `notebooks/01_eda.ipynb` (généré par `scripts/build_eda_notebook.py
 - [x] Images : redimensionnement — S p.1, D p.4
 - [x] Images : normalisation — S p.1, D p.4
 - [x] Images : augmentations simples (rotation, flip, color jitter) — S p.1, D p.4
-- [x] Texte : suppression des doublons — S p.1, D p.4
+- [x] Texte : suppression des doublons — S p.1, D p.4. Aucun produit dupliqué (codes uniques) ; les textes répétés sont retirés du corpus d'entraînement des modèles textuels (`dedup_corpus`), pas du catalogue
 - [x] Texte : uniformisation de la casse — S p.1, D p.4
 - [x] Vérifier la correspondance image ↔ description ↔ catégorie — S p.1, D p.4
 
@@ -111,7 +111,7 @@ Mesurés le 2026-11-05 sur `DBQ/Chanel.Product.prices.Germany` (split `train`). 
 - Les URL contiennent le nom du produit : en allemand dans `itemurl` (« boy-friend-tweed-uhr », « coco-crush-ring »), en anglais dans le nom de fichier de `imageurl`.
 - **Images : 900 lignes sur 1 428 (63,0 %) téléchargeables au premier test, 904 (63,3 %) au téléchargement effectif le même jour.** 426 URL renvoient 404 et 57 renvoient 400. Les images mortes le sont aussi à la source chanel.com. Couverture très inégale : EYEWEAR 89 %, FASHION 87 %, MAKEUP 70 %, SKINCARE 45 %, FRAGRANCE 41 %, WATCHES 26 %, JEWELRY 20 %.
 - 1 383 URL d'image uniques pour 1 428 lignes ; les URL répétées sont toutes mortes ou `n.a.`.
-- 198 produits avec image partagent une photo identique avec un autre produit, dont 174 en READY-TO-WEAR (photos de défilé). 216 images sont des quasi-doublons de forme (coloris différents).
+- 198 produits avec image partagent une photo identique avec un autre produit, dont 174 en READY-TO-WEAR (photos de défilé). 100 autres images sont des quasi-doublons (dHash distance 1 à 4, souvent un autre coloris).
 - 46 lignes n'ont ni titre ni image (`n.a.`) ; 5 lunettes pointent vers l'image d'un autre coloris du même modèle.
 
 ## Décisions à prendre avant la construction

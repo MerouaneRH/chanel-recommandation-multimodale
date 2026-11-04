@@ -49,8 +49,8 @@ def resize(im: Image.Image, size: int | None = None) -> Image.Image:
 def normalize(im: Image.Image, mean=None, std=None) -> np.ndarray:
     """HWC uint8 image -> CHW float32 array, scaled to [0, 1] then standardised."""
     cfg = load_config()["image"]
-    mean = np.asarray(mean or cfg["mean"], dtype=np.float32)
-    std = np.asarray(std or cfg["std"], dtype=np.float32)
+    mean = np.asarray(cfg["mean"] if mean is None else mean, dtype=np.float32)
+    std = np.asarray(cfg["std"] if std is None else std, dtype=np.float32)
     arr = np.asarray(im, dtype=np.float32) / 255.0
     return ((arr - mean) / std).transpose(2, 0, 1)
 
@@ -60,10 +60,22 @@ def preprocess(file: str | Path, size: int | None = None) -> np.ndarray:
     return normalize(resize(load_rgb(file), size))
 
 
+_RNG: np.random.Generator | None = None
+
+
+def _default_rng() -> np.random.Generator:
+    """One generator per process, seeded once from config.yaml: successive
+    calls draw different augmentations, and a run is still reproducible."""
+    global _RNG
+    if _RNG is None:
+        _RNG = np.random.default_rng(load_config()["seed"])
+    return _RNG
+
+
 def augment(im: Image.Image, rng: np.random.Generator | None = None) -> Image.Image:
     """Random rotation, horizontal flip and colour jitter (brightness, contrast, saturation)."""
     cfg = load_config()["image"]["augment"]
-    rng = rng or np.random.default_rng(load_config()["seed"])
+    rng = rng if rng is not None else _default_rng()
     angle = rng.uniform(-cfg["rotation_deg"], cfg["rotation_deg"])
     out = im.rotate(angle, resample=Image.Resampling.BILINEAR, fillcolor=WHITE)
     if rng.random() < cfg["hflip_p"]:

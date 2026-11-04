@@ -11,8 +11,9 @@ from PIL import Image
 from src.config import ROOT, path
 from src.data.download import url_key, validate_image_bytes
 from src.data.images import augment, load_rgb, normalize, pad_to_square, preprocess, resize
-from src.data.preprocess import (clean_title, dhash, enriched_text, find_visual_duplicates,
-                                 hamming, image_matches_item, url_name)
+from src.data.preprocess import (clean_title, dedup_corpus, dhash, dup_distance, enriched_text,
+                                 find_visual_duplicates, hamming, image_matches_item, url_name,
+                                 url_section)
 
 
 def png_bytes(im: Image.Image) -> bytes:
@@ -51,6 +52,20 @@ def test_image_matches_item():
     # eyewear file names truncate the item code: the 16-character prefix must still match
     glasses = "https://www.chanel.com/de/brillen/p/A71441X08101S221254MOCCI/brille/"
     assert image_matches_item(glasses, "https://x/butterfly-a71441x08101s2212-88532.jpg") is True
+
+
+def test_url_section():
+    assert url_section("https://www.chanel.com/de/uhren/p/H5201/boy-friend-tweed-uhr/") == "uhren"
+    assert url_section("https://www.chanel.com/de/make-up/p/186808/les-beiges/") == "make-up"
+    assert url_section("https://example.com/") == ""
+
+
+def test_dedup_corpus_maps_every_row_to_its_text():
+    texts = pd.Series(["b", "a", "b", "", "a"])
+    uniques, idx = dedup_corpus(texts)
+    assert uniques == ["a", "b"]
+    assert idx.tolist() == [1, 0, 1, -1, 0]
+    assert [uniques[i] if i >= 0 else "" for i in idx] == texts.tolist()
 
 
 # ------------------------------------------------------------------- image validation
@@ -105,6 +120,18 @@ def test_pad_resize_normalize_shapes(tmp_path):
     assert preprocess(f, 64).shape == (3, 64, 64)
 
 
+def test_normalize_accepts_array_stats():
+    im = Image.new("RGB", (8, 8), (255, 255, 255))
+    x = normalize(im, mean=np.zeros(3), std=np.ones(3))
+    assert np.allclose(x, 1.0)
+
+
+def test_augment_default_rng_varies_between_calls():
+    im = Image.fromarray(np.random.default_rng(0).integers(0, 255, (64, 64, 3), dtype=np.uint8))
+    outs = [np.asarray(augment(im)) for _ in range(3)]
+    assert not (np.array_equal(outs[0], outs[1]) and np.array_equal(outs[1], outs[2]))
+
+
 def test_augment_keeps_size_and_is_seeded():
     im = Image.fromarray(np.random.default_rng(0).integers(0, 255, (64, 64, 3), dtype=np.uint8))
     a = augment(im, np.random.default_rng(1))
@@ -128,6 +155,8 @@ def test_dhash_and_duplicates():
     groups = find_visual_duplicates(hashes, max_distance=4)
     assert groups.iloc[1] == 0
     assert pd.isna(groups.iloc[0]) and pd.isna(groups.iloc[2]) and pd.isna(groups.iloc[3])
+    dist = dup_distance(hashes, groups)
+    assert dist.iloc[1] == hamming(h0, h1) and pd.isna(dist.iloc[0])
 
 
 # -------------------------------------------------------------- built products table
@@ -155,6 +184,14 @@ def test_products_images_exist_and_decode(products):
     assert products.loc[~products.has_image, "image_path"].isna().all()
     for f in with_img.image_path.sample(20, random_state=0):
         assert load_rgb(f).mode == "RGB"
+
+
+def test_products_flags_are_consistent(products):
+    # shared photos and near-duplicates are disjoint; both need an image
+    assert not (products.img_shared_photo & products.img_near_dup).any()
+    assert products.loc[products.img_shared_photo | products.img_near_dup, "has_image"].all()
+    assert products.section_matches_category.mean() > 0.99
+    assert products.product_code.is_unique
 
 
 def test_products_text_variants(products):

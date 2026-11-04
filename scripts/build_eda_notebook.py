@@ -63,10 +63,12 @@ display(cols)
 constant = [c for c in raw.columns if raw[c].nunique() == 1]
 print("Colonnes constantes (aucune information) :", constant)
 print("full_price == price partout :", bool((raw.full_price == raw.price).all()),
-      "| price == price_eur partout :", bool((raw.price == raw.price_eur).all()))"""),
-("md", """Les colonnes utiles sont `category1_code` (7 univers), `category2_code` (sous-catégorie),
-`title`, `itemurl`, `imageurl` et `price`. Les autres sont constantes ou redondantes
-(un seul site, un seul pays, une seule date, aucune remise, `category3_code` toujours `N.A.`)."""),
+      "| price == price_eur partout :", bool((raw.price == raw.price_eur).all()),
+      "| price == full_price_eur partout :", bool((raw.price == raw.full_price_eur).all()))"""),
+("md", """Sept colonnes portent de l'information : `product_code`, `category1_code` (7 univers),
+`category2_code` (sous-catégorie), `title`, `itemurl`, `imageurl` et `price`. Sept autres sont
+constantes (un seul site, un seul pays, une seule date, aucune remise, `category3_code` toujours
+`N.A.`) et `full_price`, `full_price_eur`, `price_eur` répètent `price`."""),
 ("code", """display(raw[["category1_code", "category2_code", "title", "price"]].sample(8, random_state=0))"""),
 ("md", """### Distribution des catégories"""),
 ("code", """ep.hbar(df.category1_code.value_counts(), "Produits par category1_code", "produits", "cat1_counts");"""),
@@ -112,9 +114,12 @@ display(img[["img_width", "img_height", "img_white_ratio", "img_brightness"]].de
 display(img.groupby("category1_code").img_white_ratio.median().mul(100).round(0).rename("fond blanc médian %"))"""),
 ("code", """ep.color_swatches(df);"""),
 ("md", """## Biais potentiels"""),
-("code", """# Quasi-doublons visuels : même silhouette (dHash, distance de Hamming <= 4), souvent des déclinaisons couleur
-dup = df[df.img_is_dup]
-print(f"images quasi-doublons d'une autre : {len(dup)} / {df.has_image.sum()}")
+("code", """# Doublons visuels mesurés par dHash (distance de Hamming entre empreintes de 64 bits) :
+# - photo partagée : empreinte identique, la même photo sert à plusieurs produits (cellule suivante)
+# - quasi-doublon : distance 1 à 4, image très proche mais pas identique (souvent un autre coloris)
+print(f"produits à photo partagée : {df.img_shared_photo.sum()} ; quasi-doublons : {df.img_near_dup.sum()} "
+      f"(sur {df.has_image.sum()} produits avec image)")
+dup = df[df.img_near_dup]
 display(dup.category1_code.value_counts().rename("quasi-doublons").to_frame())
 same_cat = (df.loc[dup.img_dup_of.astype(int), "category2_code"].to_numpy() == dup.category2_code.to_numpy()).mean()
 print(f"part des paires dans la même category2_code : {same_cat:.0%}")
@@ -125,7 +130,7 @@ for i, r in pairs.iterrows():
     files += [o.image_path, r.image_path]
     caps += [f"{o.category2_code}\\n{o.price:,.0f} €".replace(",", " "),
              f"{r.category2_code}\\n{r.price:,.0f} €".replace(",", " ")]
-ep.image_grid(files, caps, "Quasi-doublons visuels : colonnes 1-2, 3-4 et 5-6 forment chacune une paire",
+ep.image_grid(files, caps, "Quasi-doublons (distance 1 à 4) : colonnes 1-2, 3-4 et 5-6 forment chacune une paire",
               "near_duplicates", ncols=6);"""),
 ("code", """# Photo identique partagée par plusieurs produits (même dHash)
 sh = df[df.img_shared_photo]
@@ -151,13 +156,26 @@ display(bias.sort_values("produits", ascending=False))"""),
 ("md", """## 1.2 Préparation et nettoyage
 
 **Texte** (`src/data/preprocess.py`) : décodage HTML, `<br>` et doubles espaces remplacés par des
-virgules, casse uniformisée en minuscules, `n.a.` traité comme manquant, doublons marqués
-(`title_is_dup`). Le nom du produit est extrait de `itemurl` (`url_name`) pour la variante enrichie
-(décision D2).
+virgules, casse uniformisée en minuscules, `n.a.` traité comme manquant. Le nom du produit est
+extrait de `itemurl` (`url_name`) pour la variante enrichie (décision D2).
+
+**Doublons.** Aucun produit n'est réellement dupliqué : les 1 428 `product_code` et les 1 428 codes
+article des URL sont uniques. Les doublons portent sur le texte : 562 titres répètent un autre titre
+(« 18 karat weißgold, diamanten » décrit 68 bijoux différents) et 18 produits partagent nom, titre et
+prix avec un autre (variantes de taille ou de coloris, codes article distincts). Supprimer ces lignes
+retirerait de vrais produits du catalogue. La suppression des doublons se fait donc au niveau du
+corpus : `dedup_corpus` ne garde que les textes uniques pour entraîner les modèles textuels (IDF,
+word2vec), puis chaque produit reçoit le vecteur de son texte.
 
 **Images** (`src/data/images.py`) : transparence aplatie sur blanc, remplissage en carré blanc,
 redimensionnement en 224 x 224, normalisation par les statistiques ImageNet, augmentations
 (rotation ±15°, miroir horizontal, jitter de luminosité, contraste et saturation)."""),
+("code", """from src.data.preprocess import dedup_corpus
+for col in ["title_clean", "text_enriched"]:
+    uniq, idx = dedup_corpus(df[col])
+    print(f"{col} : {len(uniq)} textes uniques pour {len(df)} produits ({int((idx < 0).sum())} vides)")
+print("produits jumeaux (même nom, titre et prix, code article différent) :", int(df.text_twin.sum()))
+display(df[df.text_twin].sort_values(["url_name", "price"])[["product_code", "category2_code", "url_name", "price"]].head(6))"""),
 ("code", """ex = df[df.has_image & df.img_transparent].iloc[0]
 im = load_rgb(ex.image_path)
 x = normalize(resize(im))
@@ -173,13 +191,22 @@ fig.suptitle("Prétraitement et augmentations", x=0.01, ha="left", fontweight="b
 fig.tight_layout(rect=(0, 0, 1, 0.9)); ep.save(fig, "augmentations")"""),
 ("md", """## Cohérence image / description / catégorie
 
-Contrôle automatique : le code article de `itemurl` (`/p/<code>/`) doit apparaître dans le nom du
-fichier image. Contrôle visuel : un échantillon aléatoire affiché avec catégorie et titre."""),
+Deux contrôles automatiques et un contrôle visuel :
+- image ↔ produit : le code article de `itemurl` (`/p/<code>/`) doit apparaître dans le nom du fichier image ;
+- catégorie ↔ produit : la rubrique du site dans `itemurl` (`uhren`, `schmuck`, `parfum`…) doit
+  correspondre à `category1_code` ;
+- un échantillon aléatoire affiché avec catégorie et titre."""),
 ("code", """print(df.img_matches_item.map({True: "correspond", False: "ne correspond pas", None: "imageurl n.a."})
       .value_counts(dropna=False).to_string())
 print("lignes 'n.a.' : titre et image manquants en même temps :",
       int((df.imageurl_missing & df.title_missing).sum()), "/", int(df.imageurl_missing.sum()))
-display(df[df.img_matches_item == False][["category1_code", "itemurl", "imageurl"]])"""),
+mm = df[df.img_matches_item == False]
+display(pd.DataFrame({"code article": mm.itemurl.str.extract(r"/p/([^/]+)/")[0],
+                      "nom de l'URL": mm.url_name,
+                      "fichier image": mm.imageurl.str.rsplit("/", n=1).str[-1].str.slice(0, 70)}))"""),
+("code", """print("rubrique du site = category1_code :", df.section_matches_category.value_counts().to_dict())
+display(pd.crosstab(df.url_section, df.category1_code))
+display(df[~df.section_matches_category][["url_section", "category1_code", "category2_code", "url_name"]])"""),
 ("code", """s = df[df.has_image].sample(12, random_state=7)
 ep.image_grid(list(s.image_path),
               [f"{r.category2_code}\\n{(r.title_clean or '—')[:26]}" for r in s.itertuples()],
@@ -203,17 +230,19 @@ key = {
     "classes category2_code": df.category2_code.nunique(),
     "titres manquants": int(df.title_missing.sum()),
     "titres en double": int(df.title_is_dup.sum()),
-    "quasi-doublons visuels": int(df.img_is_dup.sum()),
+    "produits jumeaux (texte et prix)": int(df.text_twin.sum()),
     "produits à photo partagée": int(df.img_shared_photo.sum()),
+    "quasi-doublons visuels (distance 1-4)": int(df.img_near_dup.sum()),
     "images transparentes": int(df.img_transparent.fillna(False).sum()),
     "image ne correspond pas au produit": int((df.img_matches_item == False).sum()),
+    "rubrique du site ≠ category1_code": int((~df.section_matches_category).sum()),
     "prix médian EUR": float(df.price.median()),
 }
 display(pd.Series(key, name="valeur").to_frame())"""),
 ("md", """## Synthèse et conséquences pour la suite
 
-**Données.** 1 428 produits, mais seulement 10 colonnes utiles : 7 colonnes sont constantes et
-`full_price`, `price` et `price_eur` sont identiques. Les prix s'étalent de 23 € à 142 000 €, avec
+**Données.** 1 428 produits et 7 colonnes informatives sur 17 : 7 colonnes sont constantes et 3
+répètent `price`. Les prix s'étalent de 23 € à 142 000 €, avec
 des univers nettement séparés (maquillage autour de 45 €, montres et bijoux autour de 9 600 €).
 
 **Catégories.** `category1_code` (7 classes) est équilibrée à un facteur 5,6 près. `category2_code`
@@ -223,8 +252,10 @@ en MAKEUP et en SKINCARE. D'où la décision D1 : évaluer avec les deux étique
 
 **Texte.** Le `title` est en allemand, court (5 mots en moyenne) et décrit la matière et la couleur
 plutôt que le produit : « 18 karat weißgold, diamanten » revient 68 fois. 46 titres valent `n.a.` et
-562 sont des doublons. Le nom extrait de l'URL double la longueur moyenne (10 mots) et apporte le
-type de produit. D'où la décision D2 : comparer `title` seul et texte enrichi.
+562 répètent un autre titre ; ce sont pourtant des produits distincts, donc les doublons sont retirés
+du corpus d'entraînement des modèles textuels, pas du catalogue. Le nom extrait de l'URL double la
+longueur moyenne (10 mots) et apporte le type de produit. D'où la décision D2 : comparer `title`
+seul et texte enrichi.
 
 **Images.** 904 produits sur 1 428 (63 %) ont une image ; la couverture va de 89 % (EYEWEAR) à 20 %
 (JEWELRY). FASHION représente 39 % des produits mais 53 % des images. 278 PNG transparents sont
@@ -232,13 +263,15 @@ aplatis sur fond blanc (sinon fond noir). Deux biais visuels majeurs :
 - 174 des 236 produits READY-TO-WEAR avec image partagent une photo de défilé ou de silhouette
   avec d'autres produits. Pour ces produits, la recherche par image ne peut pas distinguer la veste
   du pantalon de la même silhouette.
-- 216 images sont des quasi-doublons d'une autre (même forme, coloris différent), surtout en
-  lunettes et en mode. 89 % de ces paires restent dans la même `category2_code`, ce qui gonfle
+- 100 autres images sont des quasi-doublons d'une image voisine (même forme, souvent un autre
+  coloris), dont 68 lunettes. 78 % de ces paires restent dans la même `category2_code`, ce qui gonfle
   mécaniquement la cohérence intra-classe des descripteurs de forme.
 
 **Cohérence.** Le code article de l'URL produit se retrouve dans le nom de l'image pour 1 377
 produits. Les 46 lignes `n.a.` n'ont ni titre ni image (mais ont un nom dans l'URL). 5 lunettes
-pointent vers l'image d'un autre coloris du même modèle.
+pointent vers l'image d'un autre coloris du même modèle. La rubrique du site correspond à
+`category1_code` pour 1 424 produits ; les 4 exceptions (N°1 DE CHANEL, LE CONCENTRÉ LUMIÈRE) sont
+rangées en SKINCARE mais vendues dans la rubrique maquillage.
 
 **Pour les parties 2 à 4.** Descripteurs visuels sur les 904 produits avec image (décision D3) ;
 signaler les photos partagées dans l'évaluation et les exclure des requêtes ; relevance mesurée avec
