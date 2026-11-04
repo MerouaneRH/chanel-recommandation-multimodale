@@ -1,0 +1,10 @@
+{
+  "method": "efficientnet_b0",
+  "family": "deep",
+  "n": 904,
+  "dim": 1280,
+  "extract_seconds": 10.87,
+  "ms_per_image": 12.03,
+  "device": "mps",
+  "input_hash": "5dc3e3fec30d45bb"
+}

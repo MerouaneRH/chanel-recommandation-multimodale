@@ -34,3 +34,33 @@ image:
 labels:
   coarse: category1_code   # 7 classes, main reading (decision D1)
   fine: category2_code     # 51 classes, fine reading (decision D1)
+
+split:
+  test_size: 0.3          # share of products held out as queries (stratified on category1_code)
+  path: data/processed/split.csv
+
+vision:
+  artifacts: artifacts/vision
+  batch_size: 32
+  device: mps             # falls back to cpu if unavailable
+  classic:
+    size: 128             # working side for handcrafted descriptors
+    hsv_bins: [8, 4, 4]   # hue, saturation, value
+    lbp: {points: 8, radius: 1}
+    hog: {orientations: 9, pixels_per_cell: 16, cells_per_block: 2}
+    gabor: {frequencies: [0.1, 0.2, 0.3], orientations: 4}
+  deep:
+    resnet50: {weights: IMAGENET1K_V2}
+    efficientnet_b0: {weights: IMAGENET1K_V1}
+    clip_vit_b32: {hf_id: openai/clip-vit-base-patch32}
+  finetune:
+    base: resnet50
+    min_class_size: 8     # smaller category2_code classes merge into OTHER_<category1_code>
+    epochs: 8
+    lr_head: 1.0e-3
+    lr_backbone: 1.0e-4
+    unfreeze: layer4      # train layer4 + head, keep earlier layers frozen
+
+evaluation:
+  k: 10
+  tsne_perplexity: 30

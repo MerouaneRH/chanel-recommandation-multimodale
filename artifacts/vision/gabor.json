@@ -1,0 +1,10 @@
+{
+  "method": "gabor",
+  "family": "classic",
+  "n": 904,
+  "dim": 24,
+  "extract_seconds": 214.78,
+  "ms_per_image": 237.59,
+  "device": "cpu",
+  "input_hash": "e1b70e79a22ec38d"
+}

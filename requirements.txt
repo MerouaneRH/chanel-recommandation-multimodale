@@ -14,3 +14,10 @@ nbconvert>=7.16
 ipykernel>=6.29
 # Tests
 pytest>=8.0
+# Part 2 — visual descriptors
+torch>=2.4
+torchvision>=0.19
+transformers>=4.44
+scikit-image>=0.24
+scikit-learn>=1.5
+tqdm>=4.66

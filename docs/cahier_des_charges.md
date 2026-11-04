@@ -37,21 +37,23 @@ Preuves : `notebooks/01_eda.ipynb` (généré par `scripts/build_eda_notebook.py
 
 ## Partie 2 — Descripteurs visuels
 
+Preuves : `notebooks/02_visual_descriptors.ipynb` (généré par `scripts/build_visual_notebook.py`), `src/vision/`, métriques `artifacts/metrics/visual.json`, tests `tests/test_vision.py`. 8 descripteurs : 4 classiques (couleur HSV, LBP, Gabor, HOG), 3 pré-entraînés (ResNet50, EfficientNet-B0, CLIP ViT-B/32), 1 fine-tuné (ResNet50 sur `category2_code`, avant/après). Non fait : entraînement from scratch (optionnel, S p.2).
+
 ### 2.1 Méthodes (minimum 3 distinctes)
-- [ ] ≥ 1 méthode classique (handcrafted) : couleur, texture ou forme — S p.2, D p.5
+- [x] ≥ 1 méthode classique (handcrafted) : couleur, texture ou forme — S p.2, D p.5
   - Exemples cités : LBP, Gabor (texture) ; HOG, SURF, ORB (forme) ; toute autre méthode classique acceptée — S p.2, D p.6
   - Cours : histogrammes/moments couleur, Haralick, Gabor, LBP, HOG, Fourier, SIFT — CI p.24–30
-- [ ] ≥ 2 méthodes deep learning — S p.2, D p.5. Stratégies possibles, combinables (D p.6) :
+- [x] ≥ 2 méthodes deep learning — S p.2, D p.5. Stratégies possibles, combinables (D p.6) :
   - from scratch (CNN/ViT classifiant `category2_code`, embeddings d'une couche intermédiaire) — S p.2
   - extraction directe (CLIP, ResNet, EfficientNet…) — S p.2
   - fine-tuning + embeddings après fine-tuning + **comparaison avant/après** — S p.3
-- [ ] **(valorisé)** Tester davantage de méthodes — S p.2, D p.5
+- [x] **(valorisé)** Tester davantage de méthodes — S p.2, D p.5
 
 ### 2.2 Analyse comparative
-- [ ] Cohérence intra-classe (produits semblables proches) — S p.3, D p.7
-- [ ] Séparation / distances inter-classe — S p.3, D p.7
-- [ ] Étude de cas : exemples représentatifs (un sac, un parfum, un cosmétique) et distances par méthode — S p.3, D p.7
-- [ ] Visualisation des embeddings (t-SNE ou UMAP) — S p.3, D p.7
+- [x] Cohérence intra-classe (produits semblables proches) — S p.3, D p.7
+- [x] Séparation / distances inter-classe — S p.3, D p.7
+- [x] Étude de cas : exemples représentatifs (un sac, un parfum, un cosmétique) et distances par méthode — S p.3, D p.7
+- [x] Visualisation des embeddings (t-SNE ou UMAP) — S p.3, D p.7
 
 ## Partie 3 — Descripteurs textuels (sur `title`)
 

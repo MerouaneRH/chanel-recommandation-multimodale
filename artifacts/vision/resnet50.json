@@ -1,0 +1,10 @@
+{
+  "method": "resnet50",
+  "family": "deep",
+  "n": 904,
+  "dim": 2048,
+  "extract_seconds": 10.47,
+  "ms_per_image": 11.58,
+  "device": "mps",
+  "input_hash": "93eb71a62ef81856"
+}

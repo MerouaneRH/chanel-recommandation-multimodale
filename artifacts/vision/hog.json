@@ -1,0 +1,10 @@
+{
+  "method": "hog",
+  "family": "classic",
+  "n": 904,
+  "dim": 1764,
+  "extract_seconds": 2.22,
+  "ms_per_image": 2.45,
+  "device": "cpu",
+  "input_hash": "f187222b8e309b30"
+}

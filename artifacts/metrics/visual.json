@@ -1,0 +1,271 @@
+{
+  "git_sha": "edb4deed91fc8c043edbde2db2ca7ee28ce10c22",
+  "git_dirty": true,
+  "created": "2026-11-04T23:54:18+00:00",
+  "protocol": {
+    "k": 10,
+    "n_gallery": 904,
+    "n_queries": 202,
+    "queries": "test split, image available, photo not shared",
+    "relevance": "same label as the query",
+    "class_structure": "computed on the test-split images only"
+  },
+  "methods": {
+    "color_hsv": {
+      "family": "classic",
+      "dim": 128,
+      "ms_per_image": 2.09,
+      "query_ms": 0.023,
+      "category1_code": {
+        "precision@k": 0.6301980198019802,
+        "map@k": 0.5523463774948923,
+        "random_precision": 0.2650570704911023,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.5063213109970093,
+        "inter_cos": 0.45088768005371094,
+        "gap": 0.05543363094329834,
+        "silhouette": -0.0876963809132576,
+        "n_items": 273,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.4396039603960396,
+        "map@k": 0.38069076805639745,
+        "random_precision": 0.07091323750315232,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.5754757523536682,
+        "inter_cos": 0.45107874274253845,
+        "gap": 0.12439700961112976,
+        "silhouette": -0.20001937448978424,
+        "n_items": 266,
+        "n_classes": 27
+      }
+    },
+    "lbp": {
+      "family": "classic",
+      "dim": 40,
+      "ms_per_image": 2.18,
+      "query_ms": 0.017,
+      "category1_code": {
+        "precision@k": 0.7638613861386139,
+        "map@k": 0.7245807795065221,
+        "random_precision": 0.2650570704911023,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.924385130405426,
+        "inter_cos": 0.8821394443511963,
+        "gap": 0.042245686054229736,
+        "silhouette": -0.00504126725718379,
+        "n_items": 273,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.500990099009901,
+        "map@k": 0.4574543912724606,
+        "random_precision": 0.07091323750315232,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.9572734236717224,
+        "inter_cos": 0.8855147957801819,
+        "gap": 0.07175862789154053,
+        "silhouette": -0.11149707436561584,
+        "n_items": 266,
+        "n_classes": 27
+      }
+    },
+    "gabor": {
+      "family": "classic",
+      "dim": 24,
+      "ms_per_image": 237.59,
+      "query_ms": 0.018,
+      "category1_code": {
+        "precision@k": 0.6856435643564357,
+        "map@k": 0.6255683246896119,
+        "random_precision": 0.2650570704911023,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.16538450121879578,
+        "inter_cos": -0.0783316120505333,
+        "gap": 0.24371612071990967,
+        "silhouette": -0.03446755185723305,
+        "n_items": 273,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.40594059405940597,
+        "map@k": 0.3435035603900526,
+        "random_precision": 0.07091323750315232,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.49285221099853516,
+        "inter_cos": -0.07312224805355072,
+        "gap": 0.5659744739532471,
+        "silhouette": -0.20261560380458832,
+        "n_items": 266,
+        "n_classes": 27
+      }
+    },
+    "hog": {
+      "family": "classic",
+      "dim": 1764,
+      "ms_per_image": 2.45,
+      "query_ms": 0.102,
+      "category1_code": {
+        "precision@k": 0.8584158415841584,
+        "map@k": 0.8380932736130757,
+        "random_precision": 0.2650570704911023,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.6103881001472473,
+        "inter_cos": 0.36838605999946594,
+        "gap": 0.24200204014778137,
+        "silhouette": 0.2234744429588318,
+        "n_items": 273,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.4975247524752475,
+        "map@k": 0.4480587969511237,
+        "random_precision": 0.07091323750315232,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.6895663142204285,
+        "inter_cos": 0.4099491536617279,
+        "gap": 0.27961716055870056,
+        "silhouette": 0.01703120581805706,
+        "n_items": 266,
+        "n_classes": 27
+      }
+    },
+    "resnet50": {
+      "family": "deep",
+      "dim": 2048,
+      "ms_per_image": 11.58,
+      "query_ms": 0.09,
+      "category1_code": {
+        "precision@k": 0.8806930693069307,
+        "map@k": 0.8522471711456859,
+        "random_precision": 0.2650570704911023,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.36404654383659363,
+        "inter_cos": 0.16718865931034088,
+        "gap": 0.19685788452625275,
+        "silhouette": 0.22046898305416107,
+        "n_items": 273,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.6693069306930693,
+        "map@k": 0.630064598721777,
+        "random_precision": 0.07091323750315232,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.5741942524909973,
+        "inter_cos": 0.17903858423233032,
+        "gap": 0.395155668258667,
+        "silhouette": 0.219925194978714,
+        "n_items": 266,
+        "n_classes": 27
+      }
+    },
+    "efficientnet_b0": {
+      "family": "deep",
+      "dim": 1280,
+      "ms_per_image": 12.03,
+      "query_ms": 0.044,
+      "category1_code": {
+        "precision@k": 0.8945544554455446,
+        "map@k": 0.8688881030960238,
+        "random_precision": 0.2650570704911023,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.2844882607460022,
+        "inter_cos": 0.047607384622097015,
+        "gap": 0.23688086867332458,
+        "silhouette": 0.1905040591955185,
+        "n_items": 273,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.6564356435643565,
+        "map@k": 0.6074331655104286,
+        "random_precision": 0.07091323750315232,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.44627389311790466,
+        "inter_cos": 0.07468580454587936,
+        "gap": 0.3715880811214447,
+        "silhouette": 0.14524856209754944,
+        "n_items": 266,
+        "n_classes": 27
+      }
+    },
+    "clip_vit_b32": {
+      "family": "deep",
+      "dim": 512,
+      "ms_per_image": 10.62,
+      "query_ms": 0.027,
+      "category1_code": {
+        "precision@k": 0.9158415841584159,
+        "map@k": 0.8979889596102467,
+        "random_precision": 0.2650570704911023,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.7280904650688171,
+        "inter_cos": 0.6323046684265137,
+        "gap": 0.09578579664230347,
+        "silhouette": 0.18376252055168152,
+        "n_items": 273,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.6886138613861386,
+        "map@k": 0.6434677740733257,
+        "random_precision": 0.07091323750315232,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.8105713725090027,
+        "inter_cos": 0.6425061225891113,
+        "gap": 0.16806524991989136,
+        "silhouette": 0.16273269057273865,
+        "n_items": 266,
+        "n_classes": 27
+      }
+    },
+    "resnet50_ft": {
+      "family": "deep",
+      "dim": 2048,
+      "ms_per_image": 8.2,
+      "query_ms": 0.082,
+      "category1_code": {
+        "precision@k": 0.9044554455445545,
+        "map@k": 0.883992613547069,
+        "random_precision": 0.2650570704911023,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.33214259147644043,
+        "inter_cos": 0.18270820379257202,
+        "gap": 0.1494343876838684,
+        "silhouette": 0.17836573719978333,
+        "n_items": 273,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.7128712871287128,
+        "map@k": 0.6802031976156799,
+        "random_precision": 0.07091323750315232,
+        "n_queries": 202,
+        "k": 10,
+        "intra_cos": 0.522939920425415,
+        "inter_cos": 0.18748842179775238,
+        "gap": 0.33545148372650146,
+        "silhouette": 0.2375968098640442,
+        "n_items": 266,
+        "n_classes": 27
+      }
+    }
+  }
+}

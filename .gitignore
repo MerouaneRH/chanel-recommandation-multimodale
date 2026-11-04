@@ -15,7 +15,10 @@ venv/
 # Data and generated artifacts (rebuilt by scripts)
 data/raw/
 data/processed/
-artifacts/
+artifacts/**
+!artifacts/**/
+!artifacts/**/*.json
+!artifacts/**/index.csv
 *.npy
 *.faiss
 
