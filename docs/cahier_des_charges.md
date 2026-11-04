@@ -112,6 +112,6 @@ Mesurés le 2026-11-05 sur `DBQ/Chanel.Product.prices.Germany` (split `train`). 
 
 ## Décisions à prendre avant la construction
 
-- **D1 — Étiquette de pertinence pour l'évaluation** : `category2_code` (imposée par S p.2 pour le from scratch, mais 51 classes bruitées) ou `category1_code` (7 classes propres), ou les deux.
+- **D1 — Étiquette de pertinence pour l'évaluation — DÉCIDÉ (2026-11-05) : les deux.** Toutes les métriques et analyses intra/inter-classe sont calculées deux fois : avec `category1_code` (7 classes propres, lecture principale) et avec `category2_code` (51 classes, granularité fine, imposée par S p.2 pour le from scratch). Les classes de `category2_code` trop petites pour servir de requête (moins de 2 produits) sont signalées dans les résultats.
 - **D2 — Texte d'entrée** : `title` seul (conforme à S p.3 et D p.8), ou `title` enrichi du slug de l'URL. L'enrichissement améliore nettement le texte mais doit être présenté comme un choix, comparé au `title` seul.
 - **D3 — Images manquantes (37 %)** : restreindre les modes image et combiné aux 900 produits avec image, et documenter le biais par catégorie (bijoux et montres sous-représentés).
