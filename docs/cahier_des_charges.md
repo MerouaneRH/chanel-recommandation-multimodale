@@ -1,0 +1,117 @@
+# Cahier des charges — Système multimodal de recommandation Chanel
+
+Checklist de conformité extraite des deux documents de l'enseignant (Y. Ouzar, M2 Big Data, Paris 8).
+Chaque ligne cite sa source :
+
+- **S p.N** = `ProjetM2BD-1.pdf` (sujet rédigé, 5 pages)
+- **D p.N** = `Projet-Chanel-Recommandation.pdf` (diaporama de présentation, 16 pages)
+- **CI p.N** / **CT p.N** = `Cours_indexation_image.pdf` / `Cours_indexation_texte.pdf` (cours, pas des exigences, mais indiquent les méthodes vues en cours)
+
+Légende : `[ ]` à faire · `[x]` fait · **(valorisé)** = non obligatoire mais explicitement récompensé.
+
+---
+
+## Partie 1 — Analyse exploratoire
+
+### 1.1 Exploration initiale
+- [ ] Présenter les colonnes importantes : `category2_code`, `title`, `imageurl`, `price`, etc. — S p.1, D p.4
+- [ ] Distribution des catégories (`category2_code`) — S p.1, D p.4
+- [ ] Distribution des prix — S p.1, D p.4
+- [ ] Longueur **et qualité** des descriptions (`title`) — S p.1, D p.4
+- [ ] Qualité et diversité des images : dimensions, couleurs dominantes, format — S p.1, D p.4
+- [ ] Biais : catégories surreprésentées, produits similaires / doublons visuels, images manquantes — S p.1, D p.4
+
+### 1.2 Préparation et nettoyage
+- [ ] Images : redimensionnement — S p.1, D p.4
+- [ ] Images : normalisation — S p.1, D p.4
+- [ ] Images : augmentations simples (rotation, flip, color jitter) — S p.1, D p.4
+- [ ] Texte : suppression des doublons — S p.1, D p.4
+- [ ] Texte : uniformisation de la casse — S p.1, D p.4
+- [ ] Vérifier la correspondance image ↔ description ↔ catégorie — S p.1, D p.4
+
+### 1.3 Visualisation
+- [ ] Graphiques de distribution des prix et des catégories — S p.1, D p.4
+- [ ] Exemples visuels représentatifs pour chaque catégorie principale — S p.1, D p.4
+
+## Partie 2 — Descripteurs visuels
+
+### 2.1 Méthodes (minimum 3 distinctes)
+- [ ] ≥ 1 méthode classique (handcrafted) : couleur, texture ou forme — S p.2, D p.5
+  - Exemples cités : LBP, Gabor (texture) ; HOG, SURF, ORB (forme) ; toute autre méthode classique acceptée — S p.2, D p.6
+  - Cours : histogrammes/moments couleur, Haralick, Gabor, LBP, HOG, Fourier, SIFT — CI p.24–30
+- [ ] ≥ 2 méthodes deep learning — S p.2, D p.5. Stratégies possibles, combinables (D p.6) :
+  - from scratch (CNN/ViT classifiant `category2_code`, embeddings d'une couche intermédiaire) — S p.2
+  - extraction directe (CLIP, ResNet, EfficientNet…) — S p.2
+  - fine-tuning + embeddings après fine-tuning + **comparaison avant/après** — S p.3
+- [ ] **(valorisé)** Tester davantage de méthodes — S p.2, D p.5
+
+### 2.2 Analyse comparative
+- [ ] Cohérence intra-classe (produits semblables proches) — S p.3, D p.7
+- [ ] Séparation / distances inter-classe — S p.3, D p.7
+- [ ] Étude de cas : exemples représentatifs (un sac, un parfum, un cosmétique) et distances par méthode — S p.3, D p.7
+- [ ] Visualisation des embeddings (t-SNE ou UMAP) — S p.3, D p.7
+
+## Partie 3 — Descripteurs textuels (sur `title`)
+
+### 3.1 Méthodes (minimum 3 distinctes)
+- [ ] ≥ 1 méthode classique sparse : BoW, TF-IDF, N-grams… — S p.3, D p.8–9 ; cours : CT p.27–28
+- [ ] ≥ 2 méthodes avancées — S p.3, D p.8 :
+  - word embeddings statiques (word2vec, GloVe, FastText ; pré-entraînés ou ré-entraînés sur le corpus) — S p.4, D p.9 ; cours : CT p.29–30
+  - Transformers (ELMo, BERT, DistilBERT, mBERT, RoBERTa, LaBSE, GPT, T5, CLIP text encoder) — S p.4, D p.9 ; cours : CT p.33–34
+- [ ] **(valorisé)** Tester davantage de méthodes — S p.3
+
+### 3.2 Analyse comparative
+- [ ] Qualité sémantique des embeddings — S p.4, D p.10
+- [ ] Similarité produits similaires vs différents — S p.4, D p.10
+- [ ] Robustesse aux descriptions courtes ou ambiguës — S p.4, D p.10
+- [ ] Réduction de dimension + visualisation pour détecter des clusters — S p.4, D p.10
+
+## Partie 4 — Plateforme de recommandation
+- [ ] Interface Streamlit ou Dash — S p.4, D p.11
+- [ ] Option 1, recherche par image : upload → 10 articles visuellement les plus similaires, avec leurs images — S p.4, D p.11
+- [ ] Option 2, recherche par texte : saisie → 10 articles les plus proches, avec descriptions **et** images — S p.4, D p.11
+- [ ] Option 3, recherche combinée : image + texte → similarités visuelle et textuelle combinées → 10 articles — S p.5, D p.11
+- [ ] Similarité cosinus entre descripteurs — S p.5, D p.12
+- [ ] Pondération des similarités pour l'option combinée — S p.5, D p.12
+- [ ] Validation sur des cas pratiques concrets — S p.5, D p.12
+
+## Livrables
+- [ ] Code source documenté : extraction des descripteurs, comparaisons, plateforme — S p.5, D p.13
+- [ ] Prototype fonctionnel, exécutable et démontrable — S p.5, D p.13
+
+## Modalités de rendu
+- [ ] Rendu avant le **21 décembre à minuit** — S p.5 (voir désaccord n°1)
+- [ ] Envoi par mail à yassine.ouzar@univ-paris8.fr — S p.5, D p.14
+- [ ] Objet du mail commençant par `[projetM2BD]` — S p.5
+
+---
+
+## Désaccords et ambiguïtés entre les documents
+
+1. **Date limite.** S p.5 : « avant le 21 décembre à minuit ». D p.1 : « Rendu : à déterminer » ; D p.14 : « XX décembre, minuit ». → Retenir le 21 décembre (seule date explicite) et confirmer avec l'enseignant.
+2. **Mode d'envoi.** S p.5 précise mail + objet `[projetM2BD]`. D p.14 laisse le champ « Envoi » vide (`,,,,,`). → Suivre S.
+3. **Méthode visuelle classique.** D p.6 dit « texture ou forme » ; D p.5 et S p.2 disent « couleur, texture ou forme ». S p.2 ouvre aussi par « méthodes classiques basées sur la couleur, la texture **et** la forme ». → Couvrir les trois (coût faible) lève l'ambiguïté.
+4. **Fine-tuning.** S p.2–3 le présente comme une option parmi trois. D p.2 fait de « avant vs après fine-tuning » un axe du « fil conducteur : comparer ». → Fortement conseillé, même si non strictement requis.
+5. **Aucun rapport écrit n'est exigé.** Les livrables (S p.5, D p.13) sont le code documenté et le prototype. Les analyses comparatives doivent quand même être produites et présentées (notebooks ou README). Un rapport séparé reste un choix, pas une exigence.
+6. **Aucune métrique chiffrée imposée.** Les critères sont qualitatifs (cohérence intra/inter-classe, études de cas, t-SNE/UMAP, robustesse). Des métriques type Precision@10 / NDCG@10 sont un plus, à justifier.
+7. **Erreur dans le cours.** CI p.26 classe SIFT dans « indexation basée sur la couleur » ; SIFT est un descripteur de gradients locaux (CI p.27 le décrit comme tel). Sans impact sur le projet.
+
+---
+
+## Faits sur les données qui conditionnent les choix
+
+Mesurés le 2026-11-05 sur `DBQ/Chanel.Product.prices.Germany` (split `train`). Détail dans `docs/env_audit.md`.
+
+- 1 428 produits, 17 colonnes, aucune valeur manquante. Un seul relevé (2023-11-17), tout en EUR, `flg_discount` toujours 0, `category3_code` toujours `N.A.`.
+- `category1_code` : 7 classes (FASHION 550, FRAGRANCE 199, JEWELRY 193, EYEWEAR 163, MAKEUP 121, SKINCARE 104, WATCHES 98).
+- `category2_code` : 51 classes très déséquilibrées (READY-TO-WEAR 243 … 7 classes à 1 produit). Elle mélange types de produit (HANDBAGS, RINGS) et collections (COCO CRUSH, N°5, WOMEN/MEN).
+- `title` est **en allemand**, très court (médiane 5 mots) et décrit surtout la matière et la couleur (« 18 Karat Weißgold Diamanten »), pas le nom du produit. 824 titres uniques sur 1 428 ; 604 doublons après mise en minuscules.
+- Les URL (`itemurl`, `imageurl`) contiennent un slug descriptif en anglais (« coco-crush-ring-yellow-gold », « jersey-les-exclusifs-de-chanel-eau-de-parfum »).
+- **Images : 900 lignes sur 1 428 (63,0 %) téléchargeables.** 426 URL renvoient 404 et 57 renvoient 400. Les images mortes le sont aussi à la source chanel.com. Couverture très inégale : EYEWEAR 89 %, FASHION 87 %, MAKEUP 70 %, SKINCARE 45 %, FRAGRANCE 41 %, WATCHES 26 %, JEWELRY 20 %.
+- 1 383 URL d'image uniques pour 1 428 lignes (45 images partagées).
+
+## Décisions à prendre avant la construction
+
+- **D1 — Étiquette de pertinence pour l'évaluation** : `category2_code` (imposée par S p.2 pour le from scratch, mais 51 classes bruitées) ou `category1_code` (7 classes propres), ou les deux.
+- **D2 — Texte d'entrée** : `title` seul (conforme à S p.3 et D p.8), ou `title` enrichi du slug de l'URL. L'enrichissement améliore nettement le texte mais doit être présenté comme un choix, comparé au `title` seul.
+- **D3 — Images manquantes (37 %)** : restreindre les modes image et combiné aux 900 produits avec image, et documenter le biais par catégorie (bijoux et montres sous-représentés).
