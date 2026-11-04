@@ -1,0 +1,16 @@
+# Part 1 — data and EDA
+pandas>=2.2
+pyarrow>=16
+numpy>=1.26
+Pillow>=10.4
+matplotlib>=3.9
+seaborn>=0.13
+PyYAML>=6.0
+requests>=2.32
+# Notebooks
+jupyter>=1.0
+nbformat>=5.10
+nbconvert>=7.16
+ipykernel>=6.29
+# Tests
+pytest>=8.0

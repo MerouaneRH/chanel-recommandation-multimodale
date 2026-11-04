@@ -13,25 +13,27 @@ Légende : `[ ]` à faire · `[x]` fait · **(valorisé)** = non obligatoire mai
 
 ## Partie 1 — Analyse exploratoire
 
+Preuves : `notebooks/01_eda.ipynb` (généré par `scripts/build_eda_notebook.py`), `src/data/preprocess.py`, `src/data/images.py`, figures dans `reports/figures/`, tests `tests/test_data.py`.
+
 ### 1.1 Exploration initiale
-- [ ] Présenter les colonnes importantes : `category2_code`, `title`, `imageurl`, `price`, etc. — S p.1, D p.4
-- [ ] Distribution des catégories (`category2_code`) — S p.1, D p.4
-- [ ] Distribution des prix — S p.1, D p.4
-- [ ] Longueur **et qualité** des descriptions (`title`) — S p.1, D p.4
-- [ ] Qualité et diversité des images : dimensions, couleurs dominantes, format — S p.1, D p.4
-- [ ] Biais : catégories surreprésentées, produits similaires / doublons visuels, images manquantes — S p.1, D p.4
+- [x] Présenter les colonnes importantes : `category2_code`, `title`, `imageurl`, `price`, etc. — S p.1, D p.4
+- [x] Distribution des catégories (`category2_code`) — S p.1, D p.4
+- [x] Distribution des prix — S p.1, D p.4
+- [x] Longueur **et qualité** des descriptions (`title`) — S p.1, D p.4
+- [x] Qualité et diversité des images : dimensions, couleurs dominantes, format — S p.1, D p.4
+- [x] Biais : catégories surreprésentées, produits similaires / doublons visuels, images manquantes — S p.1, D p.4
 
 ### 1.2 Préparation et nettoyage
-- [ ] Images : redimensionnement — S p.1, D p.4
-- [ ] Images : normalisation — S p.1, D p.4
-- [ ] Images : augmentations simples (rotation, flip, color jitter) — S p.1, D p.4
-- [ ] Texte : suppression des doublons — S p.1, D p.4
-- [ ] Texte : uniformisation de la casse — S p.1, D p.4
-- [ ] Vérifier la correspondance image ↔ description ↔ catégorie — S p.1, D p.4
+- [x] Images : redimensionnement — S p.1, D p.4
+- [x] Images : normalisation — S p.1, D p.4
+- [x] Images : augmentations simples (rotation, flip, color jitter) — S p.1, D p.4
+- [x] Texte : suppression des doublons — S p.1, D p.4
+- [x] Texte : uniformisation de la casse — S p.1, D p.4
+- [x] Vérifier la correspondance image ↔ description ↔ catégorie — S p.1, D p.4
 
 ### 1.3 Visualisation
-- [ ] Graphiques de distribution des prix et des catégories — S p.1, D p.4
-- [ ] Exemples visuels représentatifs pour chaque catégorie principale — S p.1, D p.4
+- [x] Graphiques de distribution des prix et des catégories — S p.1, D p.4
+- [x] Exemples visuels représentatifs pour chaque catégorie principale — S p.1, D p.4
 
 ## Partie 2 — Descripteurs visuels
 
@@ -106,9 +108,11 @@ Mesurés le 2026-11-05 sur `DBQ/Chanel.Product.prices.Germany` (split `train`). 
 - `category1_code` : 7 classes (FASHION 550, FRAGRANCE 199, JEWELRY 193, EYEWEAR 163, MAKEUP 121, SKINCARE 104, WATCHES 98).
 - `category2_code` : 51 classes très déséquilibrées (READY-TO-WEAR 243 … 7 classes à 1 produit). Elle mélange types de produit (HANDBAGS, RINGS) et collections (COCO CRUSH, N°5, WOMEN/MEN).
 - `title` est **en allemand**, très court (médiane 5 mots) et décrit surtout la matière et la couleur (« 18 Karat Weißgold Diamanten »), pas le nom du produit. 824 titres uniques sur 1 428 ; 604 doublons après mise en minuscules.
-- Les URL (`itemurl`, `imageurl`) contiennent un slug descriptif en anglais (« coco-crush-ring-yellow-gold », « jersey-les-exclusifs-de-chanel-eau-de-parfum »).
-- **Images : 900 lignes sur 1 428 (63,0 %) téléchargeables.** 426 URL renvoient 404 et 57 renvoient 400. Les images mortes le sont aussi à la source chanel.com. Couverture très inégale : EYEWEAR 89 %, FASHION 87 %, MAKEUP 70 %, SKINCARE 45 %, FRAGRANCE 41 %, WATCHES 26 %, JEWELRY 20 %.
-- 1 383 URL d'image uniques pour 1 428 lignes (45 images partagées).
+- Les URL contiennent le nom du produit : en allemand dans `itemurl` (« boy-friend-tweed-uhr », « coco-crush-ring »), en anglais dans le nom de fichier de `imageurl`.
+- **Images : 900 lignes sur 1 428 (63,0 %) téléchargeables au premier test, 904 (63,3 %) au téléchargement effectif le même jour.** 426 URL renvoient 404 et 57 renvoient 400. Les images mortes le sont aussi à la source chanel.com. Couverture très inégale : EYEWEAR 89 %, FASHION 87 %, MAKEUP 70 %, SKINCARE 45 %, FRAGRANCE 41 %, WATCHES 26 %, JEWELRY 20 %.
+- 1 383 URL d'image uniques pour 1 428 lignes ; les URL répétées sont toutes mortes ou `n.a.`.
+- 198 produits avec image partagent une photo identique avec un autre produit, dont 174 en READY-TO-WEAR (photos de défilé). 216 images sont des quasi-doublons de forme (coloris différents).
+- 46 lignes n'ont ni titre ni image (`n.a.`) ; 5 lunettes pointent vers l'image d'un autre coloris du même modèle.
 
 ## Décisions à prendre avant la construction
 

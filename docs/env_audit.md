@@ -13,7 +13,7 @@ Date : 2026-11-05.
 | Python | 3.12.15 (Homebrew, `/opt/homebrew/bin/python3.12`) |
 | Git | 2.54.0 |
 | GPU | Pas de CUDA. Accélération via `torch` backend MPS |
-| `torch` | Non installé |
+| `torch` | Non installé (Part 1 n'en a pas besoin) |
 
 Conséquences : batch de 32 sur MPS, CLIP ViT-B/32 plutôt que L/14, t-SNE/UMAP sur un échantillon si nécessaire.
 
@@ -65,3 +65,20 @@ Taux de disponibilité par `category1_code` :
 | JEWELRY | 20,2 % |
 
 Les URL peuvent mourir avec le temps : télécharger les images une fois et les mettre en cache local dès le début de la construction.
+
+## Téléchargement effectif (`python -m src.data.download`, 2026-11-05)
+
+| Statut | URL uniques |
+|---|---|
+| ok (image validée par PIL) | 904 |
+| http_404 | 455 |
+| http_400 | 24 |
+
+904 produits sur 1 428 (63,3 %) ont une image en cache dans `data/raw/images/`.
+Quatre URL de plus qu'au test HEAD ont répondu. Les images arrivent rognées (`e_trim`) :
+largeur 20 à 389 px, hauteur 41 à 400 px. 278 PNG ont un fond transparent.
+
+## Environnement Python du projet
+
+- `.venv/` créé avec `/opt/homebrew/bin/python3.12`, dépendances dans `requirements.txt`.
+- Noyau Jupyter `chanel-idm` installé dans `.venv` (`--sys-prefix`), utilisé par `scripts/build_eda_notebook.py`.

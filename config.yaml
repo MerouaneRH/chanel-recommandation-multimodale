@@ -1,0 +1,36 @@
+# Single source of truth for paths and parameters.
+# Only edit here; code reads it through src/config.py.
+
+seed: 42
+
+dataset:
+  hf_id: DBQ/Chanel.Product.prices.Germany
+  parquet_url: https://huggingface.co/datasets/DBQ/Chanel.Product.prices.Germany/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet
+
+paths:
+  raw_parquet: data/raw/chanel_germany.parquet
+  images_dir: data/raw/images
+  image_manifest: data/raw/image_manifest.csv
+  products: data/processed/products.parquet
+  figures: reports/figures
+
+download:
+  workers: 16
+  timeout_s: 30
+  retries: 2
+  user_agent: "Mozilla/5.0 (M2BD student project; dataset image cache)"
+  max_image_bytes: 10000000
+
+image:
+  size: 224               # model input side, pixels
+  mean: [0.485, 0.456, 0.406]   # ImageNet stats, used for normalisation
+  std: [0.229, 0.224, 0.225]
+  augment:
+    rotation_deg: 15
+    hflip_p: 0.5
+    jitter: {brightness: 0.2, contrast: 0.2, saturation: 0.2}
+  dup_hash_max_distance: 4      # dHash Hamming distance for "visual duplicate"
+
+labels:
+  coarse: category1_code   # 7 classes, main reading (decision D1)
+  fine: category2_code     # 51 classes, fine reading (decision D1)
