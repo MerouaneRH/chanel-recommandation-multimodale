@@ -1,7 +1,7 @@
 {
-  "git_sha": "edb4deed91fc8c043edbde2db2ca7ee28ce10c22",
-  "git_dirty": true,
-  "created": "2026-11-04T23:54:18+00:00",
+  "git_sha": "978360cdcb05fc776b9d073c1a9f45efea5b40db",
+  "git_dirty": false,
+  "created": "2026-11-04T23:56:16+00:00",
   "protocol": {
     "k": 10,
     "n_gallery": 904,
@@ -15,7 +15,7 @@
       "family": "classic",
       "dim": 128,
       "ms_per_image": 2.09,
-      "query_ms": 0.023,
+      "query_ms": 0.024,
       "category1_code": {
         "precision@k": 0.6301980198019802,
         "map@k": 0.5523463774948923,
@@ -47,7 +47,7 @@
       "family": "classic",
       "dim": 40,
       "ms_per_image": 2.18,
-      "query_ms": 0.017,
+      "query_ms": 0.018,
       "category1_code": {
         "precision@k": 0.7638613861386139,
         "map@k": 0.7245807795065221,
@@ -111,7 +111,7 @@
       "family": "classic",
       "dim": 1764,
       "ms_per_image": 2.45,
-      "query_ms": 0.102,
+      "query_ms": 0.094,
       "category1_code": {
         "precision@k": 0.8584158415841584,
         "map@k": 0.8380932736130757,
@@ -143,7 +143,7 @@
       "family": "deep",
       "dim": 2048,
       "ms_per_image": 11.58,
-      "query_ms": 0.09,
+      "query_ms": 0.091,
       "category1_code": {
         "precision@k": 0.8806930693069307,
         "map@k": 0.8522471711456859,
@@ -175,7 +175,7 @@
       "family": "deep",
       "dim": 1280,
       "ms_per_image": 12.03,
-      "query_ms": 0.044,
+      "query_ms": 0.045,
       "category1_code": {
         "precision@k": 0.8945544554455446,
         "map@k": 0.8688881030960238,
@@ -207,7 +207,7 @@
       "family": "deep",
       "dim": 512,
       "ms_per_image": 10.62,
-      "query_ms": 0.027,
+      "query_ms": 0.028,
       "category1_code": {
         "precision@k": 0.9158415841584159,
         "map@k": 0.8979889596102467,
@@ -239,7 +239,7 @@
       "family": "deep",
       "dim": 2048,
       "ms_per_image": 8.2,
-      "query_ms": 0.082,
+      "query_ms": 0.094,
       "category1_code": {
         "precision@k": 0.9044554455445545,
         "map@k": 0.883992613547069,
