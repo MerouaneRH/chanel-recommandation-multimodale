@@ -62,6 +62,10 @@ def run() -> dict:
     split = vmeta.split.to_numpy()
     q_texts = {"title": vmeta.title_clean.fillna("").tolist(),
                "name2": [first_words(t) for t in enriched]}
+    # Stricter check for `title` queries: 455 of the 904 products share their exact
+    # title with another product, which the text side then finds trivially.
+    title_twins = same_text_groups(vmeta.title_clean.fillna(""))
+    strict_groups = np.where(pd.Series(title_twins).notna(), title_twins, groups_text)
 
     results = {}
     for im_m, tx_m in COMBOS:
@@ -95,6 +99,18 @@ def run() -> dict:
                     "n_train_queries": int((base_queries & (split == "train")).sum()),
                     "n_test_queries": int((base_queries & (split == "test")).sum()),
                 }
+                if tkind == "title" and norm == "zscore":
+                    # same alpha, but products with the query's exact title are excluded too
+                    ex2 = ~np.isfinite(s_img) | ~np.isfinite(masked_similarities(
+                        np.eye(len(rows), dtype=np.float32), np.asarray(strict_groups, dtype=object)))
+                    qmask = base_queries & (split == "test")
+                    strict = {}
+                    for name, a in (("at_chosen", best), ("image_only", 1.0), ("text_only", 0.0)):
+                        f = fuse(np.where(ex2, -np.inf, s_img), np.where(ex2, -np.inf, s_txt), a, norm)
+                        f[ex2] = -np.inf
+                        strict[name] = {lab: retrieval_metrics(f, vmeta[lab].to_numpy(), qmask, k)["precision@k"]
+                                        for lab in LABELS}
+                    results[f"{im_m}|{tx_m}|{tkind}|{norm}"]["test_strict_title_twins"] = strict
                 r = results[f"{im_m}|{tx_m}|{tkind}|{norm}"]
                 print(f"{im_m:13s} {tx_m:19s} {tkind:5s} {norm:6s} alpha*={best:.1f} "
                       f"test cat1 {r['test_at_chosen']['category1_code']:.3f} "
@@ -132,6 +148,7 @@ def run() -> dict:
             "protocol": {"k": k, "gallery": "904 products with an image",
                          "alpha": "image weight; chosen on train queries (mean P@10 of both labels), reported on test",
                          "exclusions": "self, same photo, identical enriched text",
+                         "strict_title_twins": "title queries only: products with the identical title are excluded too",
                          "query_texts": {"title": "cleaned German title of the query product",
                                          "name2": "first two words of its enriched text"}},
             "combined": results, "text_fusion": text_fusion}

@@ -75,7 +75,7 @@ streamlit run app/app.py
 ```
 
 Trois modes dans la barre latérale :
-- **Recherche par image** : charger une photo (JPG, PNG, WEBP) ou choisir un produit du catalogue
+- **Recherche par image** : charger une photo (JPG, PNG, WEBP ; 10 Mo au plus, orientation EXIF des photos de téléphone respectée) ou choisir un produit du catalogue
   (il est alors exclu de ses propres résultats) ; 10 produits visuellement proches.
 - **Recherche par texte** : une description en allemand, français ou anglais ; 10 produits avec
   image et description.

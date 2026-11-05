@@ -26,10 +26,9 @@ from functools import cached_property
 import numpy as np
 import pandas as pd
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 
 from src.config import load_config, path
-from src.data.download import validate_image_bytes
 from src.data.images import load_rgb  # noqa: F401  (re-exported for the app)
 from src.evaluation.retrieval import cosine_matrix, top_k
 from src.nlp.encoders import load_encoder
@@ -43,29 +42,42 @@ RESULT_COLUMNS = ["product_code", "category1_code", "category2_code", "url_name"
                   "price", "image_path", "itemurl"]
 
 
+def score_kind(text_method: str) -> str:
+    """What a text score means: a cosine, or (for fused encoders) a z-score."""
+    return "z-score" if text_method in TEXT_FUSIONS else "cosinus"
+
+
 class InvalidQuery(ValueError):
     """Raised for an empty text or an unreadable image; the message is shown to the user."""
 
 
+# Formats a user may upload. MPO is what many phones write into ".jpg" files.
+UPLOAD_FORMATS = {"JPEG", "MPO", "PNG", "WEBP", "GIF", "BMP", "TIFF"}
+MAX_UPLOAD_BYTES = 10_000_000
+
+
 def image_from_bytes(data: bytes) -> Image.Image:
-    """Decode an uploaded file into RGB (transparency flattened on white).
-    Raises InvalidQuery for anything that is not a sane image."""
+    """Decode an uploaded file into RGB: size-capped, checked by PIL, rotated
+    according to its EXIF orientation (phone photos), transparency flattened
+    on white. Raises InvalidQuery for anything that is not a sane image."""
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise InvalidQuery(f"Image trop lourde ({len(data) / 1e6:.1f} Mo, maximum {MAX_UPLOAD_BYTES / 1e6:.0f} Mo).")
     try:
-        validate_image_bytes(data)
-    except ValueError as exc:
-        raise InvalidQuery(f"Image illisible : {exc}") from exc
-    with Image.open(io.BytesIO(data)) as im:
+        with Image.open(io.BytesIO(data)) as probe:
+            probe.verify()
+        im = Image.open(io.BytesIO(data))
         im.load()
-        if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
-            rgba = im.convert("RGBA")
-            canvas = Image.new("RGB", rgba.size, (255, 255, 255))
-            canvas.paste(rgba, mask=rgba.getchannel("A"))
-            return canvas
-        return im.convert("RGB")
+    except Exception as exc:  # PIL raises many types for corrupt input, incl. decompression bombs
+        raise InvalidQuery(f"Image illisible : {type(exc).__name__}") from exc
+    if im.format not in UPLOAD_FORMATS:
+        raise InvalidQuery(f"Format d'image non pris en charge : {im.format}.")
+    if min(im.size) < 16:
+        raise InvalidQuery(f"Image trop petite : {im.width} x {im.height} pixels.")
+    return flatten_on_white(ImageOps.exif_transpose(im))
 
 
 def flatten_on_white(im: Image.Image) -> Image.Image:
-    """Same transparency handling for a PIL image already in memory."""
+    """RGB image, with any transparency flattened onto white (as in Part 1)."""
     if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
         rgba = im.convert("RGBA")
         canvas = Image.new("RGB", rgba.size, (255, 255, 255))
@@ -185,7 +197,8 @@ class Recommender:
         s = self._exclude(self.text_scores(text, method), rows, exclude_rows)
         top = top_k(s[None, :], k or self.k)[0]
         res = self._results(rows[top], {"score": s[top]})
-        return SearchResult(res, "text", {"text": method}, 1000 * (time.perf_counter() - t0))
+        return SearchResult(res, "text", {"text": method}, 1000 * (time.perf_counter() - t0),
+                            {"text_score": score_kind(method)})
 
     def search_combined(self, image: Image.Image, text: str, alpha: float = 0.5,
                         k: int | None = None, image_method: str | None = None,
@@ -203,7 +216,7 @@ class Recommender:
             "sim_image": s_img[top], "sim_text": s_txt[top],
             "z_image": normalize_scores(s_img)[top], "z_text": normalize_scores(s_txt)[top]})
         return SearchResult(res, "combined", {"image": im_m, "text": tx_m}, 1000 * (time.perf_counter() - t0),
-                            {"alpha": alpha})
+                            {"alpha": alpha, "text_score": score_kind(tx_m)})
 
     @cached_property
     def examples(self) -> pd.DataFrame:

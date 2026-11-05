@@ -69,6 +69,27 @@ def test_image_from_bytes_rejects_corrupt_and_flattens_alpha():
     assert im.mode == "RGB" and np.asarray(im).min() == 255
 
 
+def test_upload_handles_phone_photos_and_limits():
+    from src.recommendation import engine
+    # EXIF orientation 6 = rotated 90°: a 40x20 landscape file must come back as 20x40
+    im = Image.new("RGB", (40, 20), (200, 0, 0))
+    exif = Image.Exif()
+    exif[0x0112] = 6
+    buf = io.BytesIO()
+    im.save(buf, format="JPEG", exif=exif)
+    assert engine.image_from_bytes(buf.getvalue()).size == (20, 40)
+    with pytest.raises(engine.InvalidQuery, match="trop petite"):
+        engine.image_from_bytes(png(Image.new("RGB", (8, 8))))
+    with pytest.raises(engine.InvalidQuery, match="trop lourde"):
+        engine.image_from_bytes(b"0" * (engine.MAX_UPLOAD_BYTES + 1))
+
+
+def test_score_kind_labels_fused_text_methods():
+    from src.recommendation.engine import score_kind
+    assert score_kind("clip_text") == "cosinus"
+    assert score_kind("clip_text+fasttext") == "z-score"
+
+
 @needs_artifacts
 def test_text_search_returns_k_sorted_results(rec):
     out = rec.search_text("red lipstick", k=10)

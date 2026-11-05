@@ -1,12 +1,13 @@
 {
-  "git_sha": "c13d487cc929c92684cebb89052ba031e8c6a719",
-  "git_dirty": false,
-  "created": "2026-11-05T00:39:05+00:00",
+  "git_sha": "606f7e6d41692048e1d20945357fb2addad9cd4b",
+  "git_dirty": true,
+  "created": "2026-11-05T00:42:16+00:00",
   "protocol": {
     "k": 10,
     "gallery": "904 products with an image",
     "alpha": "image weight; chosen on train queries (mean P@10 of both labels), reported on test",
     "exclusions": "self, same photo, identical enriched text",
+    "strict_title_twins": "title queries only: products with the identical title are excluded too",
     "query_texts": {
       "title": "cleaned German title of the query product",
       "name2": "first two words of its enriched text"
@@ -103,7 +104,21 @@
         "category2_code": 0.3306930693069307
       },
       "n_train_queries": 504,
-      "n_test_queries": 202
+      "n_test_queries": 202,
+      "test_strict_title_twins": {
+        "at_chosen": {
+          "category1_code": 0.9118811881188119,
+          "category2_code": 0.6752475247524753
+        },
+        "image_only": {
+          "category1_code": 0.907920792079208,
+          "category2_code": 0.6772277227722773
+        },
+        "text_only": {
+          "category1_code": 0.6316831683168317,
+          "category2_code": 0.30346534653465346
+        }
+      }
     },
     "clip_vit_b32|clip_text|title|raw": {
       "image_method": "clip_vit_b32",
@@ -471,7 +486,21 @@
         "category2_code": 0.553960396039604
       },
       "n_train_queries": 504,
-      "n_test_queries": 202
+      "n_test_queries": 202,
+      "test_strict_title_twins": {
+        "at_chosen": {
+          "category1_code": 0.9455445544554455,
+          "category2_code": 0.7054455445544554
+        },
+        "image_only": {
+          "category1_code": 0.907920792079208,
+          "category2_code": 0.6772277227722773
+        },
+        "text_only": {
+          "category1_code": 0.9247524752475248,
+          "category2_code": 0.5222772277227723
+        }
+      }
     },
     "clip_vit_b32|clip_text+fasttext|name2|zscore": {
       "image_method": "clip_vit_b32",
@@ -655,7 +684,21 @@
         "category2_code": 0.6722772277227723
       },
       "n_train_queries": 504,
-      "n_test_queries": 202
+      "n_test_queries": 202,
+      "test_strict_title_twins": {
+        "at_chosen": {
+          "category1_code": 0.9564356435643564,
+          "category2_code": 0.755940594059406
+        },
+        "image_only": {
+          "category1_code": 0.9148514851485149,
+          "category2_code": 0.7183168316831683
+        },
+        "text_only": {
+          "category1_code": 0.950990099009901,
+          "category2_code": 0.65
+        }
+      }
     },
     "resnet50_ft|fasttext|name2|zscore": {
       "image_method": "resnet50_ft",

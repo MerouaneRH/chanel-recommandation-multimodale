@@ -77,6 +77,19 @@ tab = pd.DataFrame(rows)
 print(f"Requêtes test : {next(iter(fusion['combined'].values()))['n_test_queries']}, "
       f"requêtes train : {next(iter(fusion['combined'].values()))['n_train_queries']}")
 display(tab.round(3))"""),
+("md", """**Contrôle plus strict.** 455 des 904 produits partagent leur titre exact avec un autre produit.
+Quand la requête texte est le titre, le côté texte retrouve ces jumeaux sans effort. Le tableau
+suivant reprend le même α en excluant aussi les produits au titre identique."""),
+("code", """rows = []
+for key, r in fusion["combined"].items():
+    s = r.get("test_strict_title_twins")
+    if s:
+        rows.append({"image": r["image_method"], "texte": r["text_method"], "α": r["alpha_chosen_on_train"],
+                     **{f"{name} {lab[:9]}": s[name][lab] for name in ["at_chosen", "image_only", "text_only"]
+                        for lab in ["category1_code", "category2_code"]}})
+strict_tab = pd.DataFrame(rows).rename(columns=lambda c: c.replace("at_chosen", "fusion").replace("image_only", "image seule")
+                                       .replace("text_only", "texte seul").replace("category1", "univers").replace("category2", "sous-cat."))
+display(strict_tab.round(3))"""),
 ("code", """def alpha_curves(keys, title, name):
     fig, axes = plt.subplots(1, 2, figsize=(11, 3.6), sharex=True)
     for ax, lab, lt in zip(axes, ["category1_code", "category2_code"], ["univers", "sous-catégorie"]):
@@ -238,6 +251,9 @@ vérifie.
 - Avec CLIP image + (CLIP texte + FastText), α = 0,7 et la fusion dépasse chacune de ses deux
   parties : P@10 0,951 en univers (image seule 0,915, texte seul 0,937) et 0,724 en
   sous-catégorie (0,686 et 0,554). C'est le réglage par défaut de la recherche combinée.
+- Le gain résiste au contrôle strict (produits au titre identique exclus) : 0,946 contre 0,908 pour
+  l'image et 0,925 pour le texte en univers, 0,705 contre 0,677 et 0,522 en sous-catégorie. Pour
+  CLIP image + CLIP texte, en revanche, il disparaît (0,675 contre 0,677 en sous-catégorie).
 - ResNet50 fine-tuné + FastText donne les meilleurs chiffres (0,960 et 0,775, α = 0,5), mais le
   modèle a vu les images `train` : le choix de α y est seulement indicatif. L'option reste
   disponible dans l'application.
@@ -279,6 +295,14 @@ claims = {
     "texte seul cat2": (r3(cf["test_text_only"]["category2_code"]), 0.554),
     "fusion > parties": (cf["test_at_chosen"]["category1_code"] > max(cf["test_image_only"]["category1_code"], cf["test_text_only"]["category1_code"])
                          and cf["test_at_chosen"]["category2_code"] > max(cf["test_image_only"]["category2_code"], cf["test_text_only"]["category2_code"]), True),
+    "strict fusion cat1": (r3(cf["test_strict_title_twins"]["at_chosen"]["category1_code"]), 0.946),
+    "strict image cat1": (r3(cf["test_strict_title_twins"]["image_only"]["category1_code"]), 0.908),
+    "strict texte cat1": (r3(cf["test_strict_title_twins"]["text_only"]["category1_code"]), 0.925),
+    "strict fusion cat2": (r3(cf["test_strict_title_twins"]["at_chosen"]["category2_code"]), 0.705),
+    "strict image cat2": (r3(cf["test_strict_title_twins"]["image_only"]["category2_code"]), 0.677),
+    "strict texte cat2": (r3(cf["test_strict_title_twins"]["text_only"]["category2_code"]), 0.522),
+    "strict clip+clip cat2": (r3(cc["test_strict_title_twins"]["at_chosen"]["category2_code"]), 0.675),
+    "strict clip+clip <= image": (cc["test_strict_title_twins"]["at_chosen"]["category2_code"] <= cc["test_strict_title_twins"]["image_only"]["category2_code"], True),
     "rft cat1": (r3(rf["test_at_chosen"]["category1_code"]), 0.960), "rft cat2": (r3(rf["test_at_chosen"]["category2_code"]), 0.775), "rft alpha": (rf["alpha_chosen_on_train"], 0.5),
     "zscore vs raw <= 0.002": (max(abs(C[k.replace("|zscore", "|raw")]["test_at_chosen"][lab] - C[k]["test_at_chosen"][lab])
                                    for k in C if k.endswith("|zscore") and k.replace("|zscore", "|raw") in C

@@ -1,0 +1,5 @@
+[server]
+maxUploadSize = 10   # MB, same cap as the engine
+
+[browser]
+gatherUsageStats = false

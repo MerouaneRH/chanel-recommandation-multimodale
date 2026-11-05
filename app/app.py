@@ -66,8 +66,16 @@ def quality_note(mode: str, image_method: str, text_method: str) -> str:
                          f"{v['category2_code']['precision@k']:.2f} (sous-catégorie)")
     if mode in ("text", "combined"):
         t = m["text"].get("methods", {}).get(f"{text_method}|text_enriched")
+        fused = m["fusion"].get("text_fusion", {}).get(text_method)
         if t:
             parts.append(f"texte : P@10 requêtes libres {t['category1_code']['handmade']['precision@k']:.2f} (univers)")
+        elif fused:
+            parts.append(f"texte : P@10 requêtes libres {fused['category1_code']['handmade']:.2f} (univers)")
+    if mode == "combined":
+        c = m["fusion"].get("combined", {}).get(f"{image_method}|{text_method}|title|zscore")
+        if c:
+            parts.append(f"combiné : P@10 {c['test_at_chosen']['category1_code']:.2f} (univers) "
+                         f"à α = {c['alpha_chosen_on_train']:.1f}")
     return " · ".join(parts)
 
 
@@ -89,7 +97,7 @@ def css() -> None:
 </style>""", unsafe_allow_html=True)
 
 
-def show_results(res: pd.DataFrame, mode: str) -> None:
+def show_results(res: pd.DataFrame, mode: str, text_score: str = "cosinus") -> None:
     cols_per_row = 5
     for start in range(0, len(res), cols_per_row):
         cols = st.columns(cols_per_row)
@@ -103,8 +111,13 @@ def show_results(res: pd.DataFrame, mode: str) -> None:
                 st.markdown(f'<div class="card-title">{r["rank"]}. {name}</div>', unsafe_allow_html=True)
                 desc = (r.title_clean or "—")[:70]
                 price = f"{r.price:,.0f} €".replace(",", " ")
-                score = (f"image {r.sim_image:.2f} · texte {r.sim_text:.2f}" if mode == "combined"
-                         else f"cosinus {r.score:.3f}")
+                if mode == "combined":
+                    txt = f"texte {r.sim_text:.2f}" if text_score == "cosinus" else f"texte (z) {r.sim_text:+.2f}"
+                    score = f"image {r.sim_image:.2f} · {txt}"
+                elif mode == "text" and text_score != "cosinus":
+                    score = f"score fusionné (z) {r.score:+.2f}"
+                else:
+                    score = f"cosinus {r.score:.3f}"
                 st.markdown(f'<div class="card-meta">{r.category2_code} · {price}<br>{desc}<br>{score}</div>',
                             unsafe_allow_html=True)
 
@@ -158,8 +171,7 @@ def main() -> None:
             if img is None:
                 st.info("Chargez une image ou choisissez un produit du catalogue.")
                 return
-            c1, c2 = st.columns([1, 4])
-            c1.image(img, caption="Requête", use_container_width=True)
+            st.image(img, caption="Requête", width=180)
             out = rec.search_image(img, k=int(k), method=image_method, exclude_rows=exclude)
         elif mode == "text":
             ex = st.pills("Exemples", EXAMPLE_TEXTS, key="ex_text")
@@ -190,7 +202,7 @@ def main() -> None:
     extra = f" · α = {out.extra['alpha']:.2f}" if "alpha" in out.extra else ""
     st.subheader(f"{len(out.results)} produits recommandés")
     st.caption(f"{methods}{extra} · {out.ms:.0f} ms")
-    show_results(out.results, out.mode)
+    show_results(out.results, out.mode, out.extra.get("text_score", "cosinus"))
 
 
 main()
