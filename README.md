@@ -21,6 +21,10 @@ d'un split de test jamais utilisé pour entraîner ou régler. Les chiffres vien
 | 3. Texte | 7 méthodes × 2 textes ; le nom tiré de l'URL améliore toutes les méthodes ; FastText meilleur produit → produit en univers, CLIP texte sur les requêtes libres multilingues | `notebooks/03_text_descriptors.ipynb` |
 | 4. Plateforme | recherche combinée CLIP image + (CLIP texte + FastText), α = 0,7 choisi sur train : P@10 0,951 univers, au-dessus de l'image seule (0,915) et du texte seul (0,937) | `notebooks/04_platform_validation.ipynb` |
 
+Un rapport de synthèse de 10 pages, en PDF, reprend ces résultats :
+[`reports/rapport_projet_chanel.pdf`](reports/rapport_projet_chanel.pdf). Il est généré par
+`python scripts/build_report.py`, qui lit tous ses chiffres dans les fichiers de métriques.
+
 Le cahier des charges, avec la référence de page de chaque exigence, est dans
 [`docs/cahier_des_charges.md`](docs/cahier_des_charges.md).
 

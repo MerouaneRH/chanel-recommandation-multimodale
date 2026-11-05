@@ -26,3 +26,6 @@ gensim>=4.3
 sentence-transformers>=3.0
 # Part 4 — platform
 streamlit>=1.38
+# Rapport PDF
+reportlab>=4.2
+pypdf>=4.3
