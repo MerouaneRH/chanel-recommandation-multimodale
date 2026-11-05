@@ -52,6 +52,16 @@ def build_model(n_classes: int, unfreeze: str) -> nn.Module:
     return model
 
 
+def set_train_mode(model: nn.Module, unfreeze: str) -> None:
+    """train() for the trainable blocks only. Frozen blocks stay in eval()
+    so their BatchNorm running statistics are not updated either; otherwise
+    the "frozen" layers would still drift towards the Chanel batches."""
+    model.train()
+    for name, module in model.named_modules():
+        if isinstance(module, nn.modules.batchnorm._BatchNorm) and not name.startswith(unfreeze):
+            module.eval()
+
+
 def _batch(images, rng, train: bool) -> torch.Tensor:
     arrs = []
     for im in images:
@@ -106,7 +116,7 @@ def train() -> dict:
     history = []
     t0 = time.perf_counter()
     for epoch in range(ft["epochs"]):
-        model.train()
+        set_train_mode(model, ft["unfreeze"])
         order = rng.permutation(tr)
         total, n = 0.0, 0
         for i in range(0, len(order), bs):

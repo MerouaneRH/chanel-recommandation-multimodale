@@ -3,8 +3,9 @@
   "family": "deep",
   "n": 904,
   "dim": 2048,
-  "extract_seconds": 10.47,
-  "ms_per_image": 11.58,
+  "extract_seconds": 7.25,
+  "model_load_seconds": 1.6,
+  "ms_per_image": 8.02,
   "device": "mps",
-  "input_hash": "93eb71a62ef81856"
+  "input_hash": "c2941e0d26056b2c"
 }

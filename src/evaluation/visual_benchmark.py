@@ -3,6 +3,7 @@
 For each descriptor, and for both labels (decision D1):
 - retrieval: Precision@10 and mAP@10, with a random baseline
 - class structure (test images only): mean intra- vs inter-class cosine, silhouette
+- a strict variant of retrieval: queries without a near-duplicate twin
 - cost: dimension, extraction time per image, query latency
 
 Protocol:
@@ -53,9 +54,15 @@ def available_methods() -> list[str]:
 def visual_meta() -> pd.DataFrame:
     """products.parquet rows for the images, in embedding order, plus split and query flag."""
     idx = image_index()
-    meta = pd.read_parquet(path("products")).loc[idx.row].reset_index(drop=True)
+    products = pd.read_parquet(path("products"))
+    meta = products.loc[idx.row].reset_index(drop=True)
     meta["split"] = meta.product_code.map(load_split())
     meta["is_query"] = meta.split.eq("test") & ~meta.img_shared_photo
+    # Products in a near-duplicate pair (same shape, other colourway). A test
+    # query whose twin sits in the train split is easy for a fine-tuned model.
+    near = products[products.img_near_dup]
+    twins = set(near.product_code) | set(products.loc[near.img_dup_of.astype(int), "product_code"])
+    meta["has_near_twin"] = meta.product_code.isin(twins)
     return meta
 
 
@@ -74,6 +81,7 @@ def run() -> dict:
     k = cfg["evaluation"]["k"]
     meta = visual_meta()
     queries = meta.is_query.to_numpy()
+    strict_q = queries & ~meta.has_near_twin.to_numpy()
     results = {}
     for m in available_methods():
         emb = load_embeddings(m)
@@ -85,14 +93,18 @@ def run() -> dict:
         for lab in LABELS:
             # class structure on test images only: the fine-tuned model has seen
             # the train images with their labels, which would flatter it
+            strict = retrieval_metrics(sim, meta[lab].to_numpy(), strict_q, k)
             r[lab] = {**retrieval_metrics(sim, meta[lab].to_numpy(), queries, k),
+                      "strict_precision@k": strict["precision@k"], "strict_map@k": strict["map@k"],
                       **class_separation(emb[test], meta.loc[test, lab].to_numpy())}
         results[m] = r
     return {**git_state(), "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "protocol": {"k": k, "n_gallery": int(len(meta)), "n_queries": int(queries.sum()),
                          "queries": "test split, image available, photo not shared",
                          "relevance": "same label as the query",
-                         "class_structure": "computed on the test-split images only"},
+                         "class_structure": "computed on the test-split images only",
+                         "n_strict_queries": int(strict_q.sum()),
+                         "strict": "queries without a near-duplicate twin anywhere in the gallery"},
             "methods": results}
 
 
@@ -103,6 +115,7 @@ def to_frame(report: dict, label: str) -> pd.DataFrame:
         rows.append({"méthode": m, "famille": r["family"], "dim": r["dim"],
                      "P@10": x["precision@k"], "mAP@10": x["map@k"],
                      "hasard P@10": x["random_precision"],
+                     "P@10 strict": x["strict_precision@k"],
                      "cos intra": x["intra_cos"], "cos inter": x["inter_cos"],
                      "écart": x["gap"], "silhouette": x["silhouette"],
                      "ms/image": r["ms_per_image"], "ms/requête": r["query_ms"]})

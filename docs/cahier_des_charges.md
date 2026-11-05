@@ -37,7 +37,7 @@ Preuves : `notebooks/01_eda.ipynb` (généré par `scripts/build_eda_notebook.py
 
 ## Partie 2 — Descripteurs visuels
 
-Preuves : `notebooks/02_visual_descriptors.ipynb` (généré par `scripts/build_visual_notebook.py`), `src/vision/`, métriques `artifacts/metrics/visual.json`, tests `tests/test_vision.py`. 8 descripteurs : 4 classiques (couleur HSV, LBP, Gabor, HOG), 3 pré-entraînés (ResNet50, EfficientNet-B0, CLIP ViT-B/32), 1 fine-tuné (ResNet50 sur `category2_code`, avant/après). Non fait : entraînement from scratch (optionnel, S p.2).
+Preuves : `notebooks/02_visual_descriptors.ipynb` (généré par `scripts/build_visual_notebook.py`), `src/vision/`, métriques `artifacts/metrics/visual.json`, tests `tests/test_vision.py`. 9 descripteurs : 5 classiques (couleur HSV, LBP image entière, LBP produit seul, Gabor, HOG), 3 pré-entraînés (ResNet50, EfficientNet-B0, CLIP ViT-B/32), 1 fine-tuné (ResNet50 sur `category2_code`, avant/après). Non fait : entraînement from scratch (optionnel, S p.2).
 
 ### 2.1 Méthodes (minimum 3 distinctes)
 - [x] ≥ 1 méthode classique (handcrafted) : couleur, texture ou forme — S p.2, D p.5

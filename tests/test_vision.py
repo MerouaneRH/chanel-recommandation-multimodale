@@ -13,7 +13,7 @@ from src.evaluation.retrieval import (class_separation, masked_similarities,
                                       retrieval_metrics, top_k)
 from src.vision.classic import color_hsv, descriptor_fns, foreground_mask, gabor_energy, hog, lbp_grid
 from src.vision.deep import l2_normalize
-from src.vision.finetune import make_labels
+from src.vision.finetune import build_model, make_labels, set_train_mode
 
 
 def product_on_white(color=(200, 30, 30), side=128, box=(32, 32, 96, 96)) -> Image.Image:
@@ -27,7 +27,22 @@ def test_classic_dimensions():
     fns = descriptor_fns(load_config())
     im = product_on_white()
     dims = {name: fn(im).shape for name, fn in fns.items()}
-    assert dims == {"color_hsv": (128,), "lbp": (40,), "gabor": (24,), "hog": (1764,)}
+    assert dims == {"color_hsv": (128,), "lbp": (40,), "lbp_fg": (40,), "gabor": (24,), "hog": (1764,)}
+
+
+def test_lbp_fg_ignores_background_but_lbp_does_not():
+    # the same repeating texture covering a small vs a large part of the frame
+    tile = np.random.default_rng(0).integers(0, 200, (8, 8, 3), dtype=np.uint8)
+    texture = Image.fromarray(np.tile(tile, (16, 16, 1)))
+    small, large = (Image.new("RGB", (128, 128), (255, 255, 255)) for _ in range(2))
+    small.paste(texture.crop((0, 0, 48, 48)), (40, 40))
+    large.paste(texture.crop((0, 0, 112, 112)), (8, 8))
+    fg = lambda im: lbp_grid(im, foreground_only=True)
+    # whole-image LBP changes a lot with the product's size (background share);
+    # product-only LBP changes much less
+    whole_cos = lbp_grid(small) @ lbp_grid(large) / (np.linalg.norm(lbp_grid(small)) * np.linalg.norm(lbp_grid(large)))
+    fg_cos = fg(small) @ fg(large) / (np.linalg.norm(fg(small)) * np.linalg.norm(fg(large)))
+    assert fg_cos > whole_cos
 
 
 def test_color_hist_ignores_white_background():
@@ -110,6 +125,29 @@ def test_make_labels_merges_rare_classes():
     assert labels.tolist() == ["A"] * 5 + ["OTHER_Y"] * 3
 
 
+def test_frozen_batchnorm_stays_in_eval_mode():
+    import torch
+    model = build_model(3, "layer4")
+    set_train_mode(model, "layer4")
+    assert not model.bn1.training and not model.layer1[0].bn1.training
+    assert model.layer4[0].bn1.training and model.training
+    frozen = [n for n, p in model.named_parameters() if not p.requires_grad]
+    assert frozen and all(not n.startswith(("layer4", "fc")) for n in frozen)
+    before = model.layer1[0].bn1.running_mean.clone()
+    model(torch.randn(2, 3, 64, 64))
+    assert torch.equal(before, model.layer1[0].bn1.running_mean)
+
+
+def test_gabor_standardization_roundtrip(tmp_path, monkeypatch):
+    from src.vision import extract
+    monkeypatch.setattr(extract, "gabor_stats_file", lambda: tmp_path / "g.json")
+    x = np.random.default_rng(0).normal(5, 3, (50, 4)).astype(np.float32)
+    z = extract.standardize_gabor(x, fit=True)
+    assert np.allclose(z.mean(0), 0, atol=1e-4) and np.allclose(z.std(0), 1, atol=1e-3)
+    # a new query reuses the gallery statistics instead of its own
+    assert np.allclose(extract.standardize_gabor(x[:1]), z[:1], atol=1e-5)
+
+
 # ------------------------------------------------------------------ split and artifacts
 def test_split_is_disjoint_and_stratified():
     from src.evaluation.split import make_split
@@ -123,7 +161,7 @@ def test_split_is_disjoint_and_stratified():
 
 
 @pytest.mark.parametrize("method, dim", [
-    ("color_hsv", 128), ("lbp", 40), ("gabor", 24), ("hog", 1764),
+    ("color_hsv", 128), ("lbp", 40), ("lbp_fg", 40), ("gabor", 24), ("hog", 1764),
     ("resnet50", 2048), ("efficientnet_b0", 1280), ("clip_vit_b32", 512), ("resnet50_ft", 2048),
 ])
 def test_embedding_artifacts(method, dim):

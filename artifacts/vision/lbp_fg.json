@@ -1,0 +1,11 @@
+{
+  "method": "lbp_fg",
+  "family": "classic",
+  "n": 904,
+  "dim": 40,
+  "extract_seconds": 1.69,
+  "model_load_seconds": 0.0,
+  "ms_per_image": 1.87,
+  "device": "cpu",
+  "input_hash": "b306c07432c93855"
+}

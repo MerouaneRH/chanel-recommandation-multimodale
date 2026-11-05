@@ -3,8 +3,9 @@
   "family": "classic",
   "n": 904,
   "dim": 1764,
-  "extract_seconds": 2.22,
-  "ms_per_image": 2.45,
+  "extract_seconds": 1.51,
+  "model_load_seconds": 0.0,
+  "ms_per_image": 1.67,
   "device": "cpu",
-  "input_hash": "f187222b8e309b30"
+  "input_hash": "ff390f12b43073c3"
 }
