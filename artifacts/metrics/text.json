@@ -1,7 +1,7 @@
 {
-  "git_sha": "7f166cb55e5fd39c9630e5f5842f32ac246a4d37",
-  "git_dirty": true,
-  "created": "2026-11-05T00:24:31+00:00",
+  "git_sha": "0ae2ae70a7ba1c0498807e25b35732ec1dd5f736",
+  "git_dirty": false,
+  "created": "2026-11-05T00:26:11+00:00",
   "protocol": {
     "k": 10,
     "n_gallery": 1428,
@@ -23,7 +23,7 @@
       "dim": 667,
       "ms_per_text": 0.012,
       "fit_seconds": 0.01,
-      "query_ms": 0.226,
+      "query_ms": 0.217,
       "category1_code": {
         "precision@k": 0.8785542168674699,
         "map@k": 0.8690810862497609,
@@ -168,7 +168,7 @@
       "dim": 1977,
       "ms_per_text": 0.006,
       "fit_seconds": 0.01,
-      "query_ms": 0.38,
+      "query_ms": 0.381,
       "category1_code": {
         "precision@k": 0.8843373493975903,
         "map@k": 0.8724951233505449,
@@ -313,7 +313,7 @@
       "dim": 5493,
       "ms_per_text": 0.029,
       "fit_seconds": 0.03,
-      "query_ms": 0.595,
+      "query_ms": 0.633,
       "category1_code": {
         "precision@k": 0.9163855421686747,
         "map@k": 0.9005786001147447,
@@ -458,7 +458,7 @@
       "dim": 100,
       "ms_per_text": 0.01,
       "fit_seconds": 1.19,
-      "query_ms": 0.094,
+      "query_ms": 0.088,
       "category1_code": {
         "precision@k": 0.9057831325301204,
         "map@k": 0.8890979154714095,
@@ -603,7 +603,7 @@
       "dim": 384,
       "ms_per_text": 1.325,
       "fit_seconds": 0.0,
-      "query_ms": 84.693,
+      "query_ms": 13.053,
       "category1_code": {
         "precision@k": 0.8621686746987952,
         "map@k": 0.8382133295085102,
@@ -748,7 +748,7 @@
       "dim": 768,
       "ms_per_text": 2.426,
       "fit_seconds": 0.0,
-      "query_ms": 81.699,
+      "query_ms": 14.864,
       "category1_code": {
         "precision@k": 0.8937349397590362,
         "map@k": 0.8797756741250717,
@@ -893,7 +893,7 @@
       "dim": 512,
       "ms_per_text": 1.451,
       "fit_seconds": 0.0,
-      "query_ms": 69.126,
+      "query_ms": 9.675,
       "category1_code": {
         "precision@k": 0.8828915662650603,
         "map@k": 0.8646305220883536,
@@ -1038,7 +1038,7 @@
       "dim": 1166,
       "ms_per_text": 0.008,
       "fit_seconds": 0.01,
-      "query_ms": 0.233,
+      "query_ms": 0.257,
       "category1_code": {
         "precision@k": 0.9590361445783132,
         "map@k": 0.9506490724803978,
@@ -1183,7 +1183,7 @@
       "dim": 4432,
       "ms_per_text": 0.01,
       "fit_seconds": 0.02,
-      "query_ms": 0.407,
+      "query_ms": 0.377,
       "category1_code": {
         "precision@k": 0.9648192771084337,
         "map@k": 0.9567360872059667,
@@ -1328,7 +1328,7 @@
       "dim": 9071,
       "ms_per_text": 0.045,
       "fit_seconds": 0.07,
-      "query_ms": 0.793,
+      "query_ms": 0.819,
       "category1_code": {
         "precision@k": 0.9633734939759037,
         "map@k": 0.9560998278829604,
@@ -1473,7 +1473,7 @@
       "dim": 100,
       "ms_per_text": 0.015,
       "fit_seconds": 2.88,
-      "query_ms": 0.092,
+      "query_ms": 0.064,
       "category1_code": {
         "precision@k": 0.9780722891566265,
         "map@k": 0.9725010518263532,
@@ -1618,7 +1618,7 @@
       "dim": 384,
       "ms_per_text": 1.056,
       "fit_seconds": 0.0,
-      "query_ms": 11.476,
+      "query_ms": 12.444,
       "category1_code": {
         "precision@k": 0.9279518072289157,
         "map@k": 0.9142456492637215,
@@ -1763,7 +1763,7 @@
       "dim": 768,
       "ms_per_text": 3.032,
       "fit_seconds": 0.0,
-      "query_ms": 14.754,
+      "query_ms": 14.333,
       "category1_code": {
         "precision@k": 0.9383132530120482,
         "map@k": 0.9257918340026773,
@@ -1908,7 +1908,7 @@
       "dim": 512,
       "ms_per_text": 1.981,
       "fit_seconds": 0.0,
-      "query_ms": 9.648,
+      "query_ms": 10.168,
       "category1_code": {
         "precision@k": 0.9366265060240964,
         "map@k": 0.926504016064257,
