@@ -1,0 +1,13 @@
+{
+  "method": "sbert_multilingual",
+  "variant": "text_enriched",
+  "family": "advanced",
+  "n": 1428,
+  "dim": 384,
+  "n_unique_texts": 1331,
+  "n_empty": 0,
+  "fit_seconds": 0.0,
+  "encode_seconds": 1.41,
+  "ms_per_text": 1.056,
+  "input_hash": "332970d6d51e7fe9"
+}

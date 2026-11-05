@@ -57,18 +57,20 @@ Preuves : `notebooks/02_visual_descriptors.ipynb` (généré par `scripts/build_
 
 ## Partie 3 — Descripteurs textuels (sur `title`)
 
+Preuves : `notebooks/03_text_descriptors.ipynb` (généré par `scripts/build_text_notebook.py`), `src/nlp/`, métriques `artifacts/metrics/text.json`, requêtes libres `data/queries/text_queries.csv`, tests `tests/test_text.py`. 7 méthodes × 2 variantes de texte (décision D2) : 3 sparse (BoW, TF-IDF mots, TF-IDF n-grammes de caractères), FastText entraîné sur le corpus, 3 Transformers (SBERT multilingue, BERT multilingue, CLIP texte).
+
 ### 3.1 Méthodes (minimum 3 distinctes)
-- [ ] ≥ 1 méthode classique sparse : BoW, TF-IDF, N-grams… — S p.3, D p.8–9 ; cours : CT p.27–28
-- [ ] ≥ 2 méthodes avancées — S p.3, D p.8 :
+- [x] ≥ 1 méthode classique sparse : BoW, TF-IDF, N-grams… — S p.3, D p.8–9 ; cours : CT p.27–28
+- [x] ≥ 2 méthodes avancées — S p.3, D p.8 :
   - word embeddings statiques (word2vec, GloVe, FastText ; pré-entraînés ou ré-entraînés sur le corpus) — S p.4, D p.9 ; cours : CT p.29–30
   - Transformers (ELMo, BERT, DistilBERT, mBERT, RoBERTa, LaBSE, GPT, T5, CLIP text encoder) — S p.4, D p.9 ; cours : CT p.33–34
-- [ ] **(valorisé)** Tester davantage de méthodes — S p.3
+- [x] **(valorisé)** Tester davantage de méthodes — S p.3
 
 ### 3.2 Analyse comparative
-- [ ] Qualité sémantique des embeddings — S p.4, D p.10
-- [ ] Similarité produits similaires vs différents — S p.4, D p.10
-- [ ] Robustesse aux descriptions courtes ou ambiguës — S p.4, D p.10
-- [ ] Réduction de dimension + visualisation pour détecter des clusters — S p.4, D p.10
+- [x] Qualité sémantique des embeddings — S p.4, D p.10
+- [x] Similarité produits similaires vs différents — S p.4, D p.10
+- [x] Robustesse aux descriptions courtes ou ambiguës — S p.4, D p.10
+- [x] Réduction de dimension + visualisation pour détecter des clusters — S p.4, D p.10
 
 ## Partie 4 — Plateforme de recommandation
 - [ ] Interface Streamlit ou Dash — S p.4, D p.11

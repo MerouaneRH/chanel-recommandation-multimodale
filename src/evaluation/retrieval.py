@@ -13,8 +13,12 @@ import pandas as pd
 from sklearn.metrics import silhouette_score
 
 
-def cosine_matrix(emb: np.ndarray) -> np.ndarray:
-    return emb @ emb.T
+def cosine_matrix(emb, other=None) -> np.ndarray:
+    """Dense cosine similarity matrix for dense arrays or scipy sparse matrices
+    (rows already L2-normalised)."""
+    other = emb if other is None else other
+    sim = emb @ other.T
+    return sim.toarray() if hasattr(sim, "toarray") else np.asarray(sim)
 
 
 def masked_similarities(emb: np.ndarray, groups: np.ndarray | None = None) -> np.ndarray:
@@ -79,6 +83,6 @@ def per_class_intra(emb: np.ndarray, labels: np.ndarray, min_size: int = 2) -> p
     out = {}
     for c, idx in labels.groupby(labels).groups.items():
         if len(idx) >= min_size:
-            s = emb[list(idx)] @ emb[list(idx)].T
+            s = cosine_matrix(emb[list(idx)])
             out[c] = s[~np.eye(len(idx), dtype=bool)].mean()
     return pd.Series(out).sort_values(ascending=False)

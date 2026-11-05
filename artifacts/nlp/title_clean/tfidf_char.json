@@ -1,0 +1,13 @@
+{
+  "method": "tfidf_char",
+  "variant": "title_clean",
+  "family": "classic",
+  "n": 1428,
+  "dim": 5493,
+  "n_unique_texts": 820,
+  "n_empty": 46,
+  "fit_seconds": 0.03,
+  "encode_seconds": 0.02,
+  "ms_per_text": 0.029,
+  "input_hash": "ee26c63f63b2cde0"
+}

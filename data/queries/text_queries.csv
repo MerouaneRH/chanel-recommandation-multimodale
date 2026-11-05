@@ -1,0 +1,29 @@
+query,lang,style,expected_category1,expected_category2
+schwarze handtasche aus leder,de,description,FASHION,HANDBAGS
+kleine tasche mit kette,de,description,FASHION,HANDBAGS
+ohrringe aus weißgold mit diamanten,de,description,JEWELRY,EARRINGS
+ring aus gelbgold,de,description,JEWELRY,RINGS
+eau de parfum für damen,de,description,FRAGRANCE,WOMEN
+herrenduft eau de toilette,de,description,FRAGRANCE,MEN
+sonnenbrille schwarz,de,description,EYEWEAR,SUNGLASSES
+brille mit blaulichtfilter,de,description,EYEWEAR,BLUE LIGHT GLASSES
+lippenstift rot,de,description,MAKEUP,LIPS
+wimperntusche,de,description,MAKEUP,EYES
+feuchtigkeitscreme für das gesicht,de,description,SKINCARE,MOISTURIZERS
+damenuhr aus keramik,de,description,WATCHES,WATCHES
+tweedjacke,de,description,FASHION,READY-TO-WEAR
+sac à main noir en cuir,fr,description,FASHION,HANDBAGS
+boucles d'oreilles en or blanc,fr,description,JEWELRY,EARRINGS
+parfum pour femme,fr,description,FRAGRANCE,WOMEN
+lunettes de soleil,fr,description,EYEWEAR,SUNGLASSES
+rouge à lèvres,fr,description,MAKEUP,LIPS
+crème hydratante,fr,description,SKINCARE,MOISTURIZERS
+montre femme,fr,description,WATCHES,WATCHES
+black leather handbag,en,description,FASHION,HANDBAGS
+gold necklace with diamonds,en,description,JEWELRY,NECKLACES
+women's perfume,en,description,FRAGRANCE,WOMEN
+sunglasses,en,description,EYEWEAR,SUNGLASSES
+red lipstick,en,description,MAKEUP,LIPS
+face moisturizer,en,description,SKINCARE,MOISTURIZERS
+wrist watch,en,description,WATCHES,WATCHES
+ballerinas,en,description,FASHION,SHOES

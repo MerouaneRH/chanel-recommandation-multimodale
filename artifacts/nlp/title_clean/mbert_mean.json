@@ -1,0 +1,13 @@
+{
+  "method": "mbert_mean",
+  "variant": "title_clean",
+  "family": "advanced",
+  "n": 1428,
+  "dim": 768,
+  "n_unique_texts": 820,
+  "n_empty": 46,
+  "fit_seconds": 0.0,
+  "encode_seconds": 1.99,
+  "ms_per_text": 2.426,
+  "input_hash": "7cb3426e3680456a"
+}

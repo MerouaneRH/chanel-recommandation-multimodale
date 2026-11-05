@@ -1,0 +1,13 @@
+{
+  "method": "fasttext",
+  "variant": "title_clean",
+  "family": "advanced",
+  "n": 1428,
+  "dim": 100,
+  "n_unique_texts": 820,
+  "n_empty": 46,
+  "fit_seconds": 1.19,
+  "encode_seconds": 0.01,
+  "ms_per_text": 0.01,
+  "input_hash": "0245a2adcf4076c8"
+}

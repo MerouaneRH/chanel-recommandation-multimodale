@@ -1,0 +1,1853 @@
+{
+  "git_sha": "8fba9916ab939071e0d4960e3b018de4ac4cd99a",
+  "git_dirty": true,
+  "created": "2026-11-05T00:13:50+00:00",
+  "protocol": {
+    "k": 10,
+    "n_gallery": 1428,
+    "n_queries": 415,
+    "n_short_queries": 90,
+    "n_ambiguous_queries": 83,
+    "n_handmade_queries": 28,
+    "queries": "test split, non-empty title; same for both variants",
+    "exclusions": "the query itself and products with the identical text",
+    "relevance": "same label as the query",
+    "class_structure": "test products with a non-empty title"
+  },
+  "methods": {
+    "bow|title_clean": {
+      "method": "bow",
+      "variant": "title_clean",
+      "family": "classic",
+      "dim": 667,
+      "ms_per_text": 0.012,
+      "fit_seconds": 0.01,
+      "query_ms": 0.027,
+      "category1_code": {
+        "precision@k": 0.8785542168674699,
+        "map@k": 0.8690810862497609,
+        "random_precision": 0.20628573044222745,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.6944444444444444,
+          "map@k": 0.679450176366843,
+          "random_precision": 0.1570364449865466,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.9295384615384615,
+          "map@k": 0.9215942612942613,
+          "random_precision": 0.21992399410687755,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.936144578313253,
+          "map@k": 0.9322633390705679,
+          "random_precision": 0.16099005345864992,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.8019277108433734,
+          "map@k": 0.7782871485943774,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.4357142857142857,
+          "map@k": 0.39046768707482993,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.6,
+            "map@k": 0.5553571428571429,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.37142857142857144,
+            "map@k": 0.31440476190476196,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.225,
+            "map@k": 0.18907738095238097,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.22898650169372559,
+        "inter_cos": 0.016314685344696045,
+        "gap": 0.21267181634902954,
+        "silhouette": 0.18143156170845032,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.5763855421686747,
+        "map@k": 0.5122597601289512,
+        "random_precision": 0.06435635557958386,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.4633333333333333,
+          "map@k": 0.4233606701940035,
+          "random_precision": 0.05358080902801291,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.6076923076923076,
+          "map@k": 0.5368779696493982,
+          "random_precision": 0.06734035308617273,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.3132530120481928,
+          "map@k": 0.22105947599923506,
+          "random_precision": 0.03788683429829749,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.4650602409638554,
+          "map@k": 0.40189701663798055,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.17857142857142858,
+          "map@k": 0.12978599773242633,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.26153846153846155,
+            "map@k": 0.19987179487179485,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.17142857142857143,
+            "map@k": 0.1232936507936508,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.05,
+            "map@k": 0.021577380952380952,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.29193636775016785,
+        "inter_cos": 0.042348749935626984,
+        "gap": 0.24958762526512146,
+        "silhouette": -0.018350066617131233,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    },
+    "tfidf_word|title_clean": {
+      "method": "tfidf_word",
+      "variant": "title_clean",
+      "family": "classic",
+      "dim": 1977,
+      "ms_per_text": 0.006,
+      "fit_seconds": 0.01,
+      "query_ms": 0.03,
+      "category1_code": {
+        "precision@k": 0.8843373493975903,
+        "map@k": 0.8724951233505449,
+        "random_precision": 0.20628573044222745,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.7233333333333334,
+          "map@k": 0.7083346560846561,
+          "random_precision": 0.1570364449865466,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.928923076923077,
+          "map@k": 0.9179549450549449,
+          "random_precision": 0.21992399410687755,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.944578313253012,
+          "map@k": 0.9407458405048768,
+          "random_precision": 0.16099005345864992,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.810843373493976,
+          "map@k": 0.792581946834959,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.43214285714285716,
+          "map@k": 0.3787372448979592,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.5923076923076923,
+            "map@k": 0.530091575091575,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.37142857142857144,
+            "map@k": 0.31440476190476196,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.225,
+            "map@k": 0.18907738095238097,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.10806995630264282,
+        "inter_cos": 0.004777921829372644,
+        "gap": 0.10329203307628632,
+        "silhouette": 0.11894362419843674,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.572289156626506,
+        "map@k": 0.504114744693058,
+        "random_precision": 0.06435635557958386,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.4922222222222222,
+          "map@k": 0.4488311287477954,
+          "random_precision": 0.05358080902801291,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.5944615384615385,
+          "map@k": 0.5194240537240538,
+          "random_precision": 0.06734035308617273,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.29397590361445786,
+          "map@k": 0.2052452667814114,
+          "random_precision": 0.03788683429829749,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.48602409638554217,
+          "map@k": 0.433282813794862,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.17857142857142858,
+          "map@k": 0.12029478458049889,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.26153846153846155,
+            "map@k": 0.17942918192918192,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.17142857142857143,
+            "map@k": 0.1232936507936508,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.05,
+            "map@k": 0.021577380952380952,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.13870666921138763,
+        "inter_cos": 0.01690925657749176,
+        "gap": 0.12179741263389587,
+        "silhouette": -0.017343617975711823,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    },
+    "tfidf_char|title_clean": {
+      "method": "tfidf_char",
+      "variant": "title_clean",
+      "family": "classic",
+      "dim": 5493,
+      "ms_per_text": 0.029,
+      "fit_seconds": 0.03,
+      "query_ms": 0.061,
+      "category1_code": {
+        "precision@k": 0.9163855421686747,
+        "map@k": 0.9005786001147447,
+        "random_precision": 0.20628573044222745,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.7755555555555556,
+          "map@k": 0.7515427689594356,
+          "random_precision": 0.1570364449865466,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.9553846153846154,
+          "map@k": 0.9418500610500611,
+          "random_precision": 0.21992399410687755,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.9373493975903614,
+          "map@k": 0.931190954293364,
+          "random_precision": 0.16099005345864992,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.8532530120481928,
+          "map@k": 0.8251692484222605,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.475,
+          "map@k": 0.42366213151927434,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.6076923076923076,
+            "map@k": 0.5681318681318681,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.4714285714285714,
+            "map@k": 0.4666666666666667,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.2625,
+            "map@k": 0.15126984126984128,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.18083496391773224,
+        "inter_cos": 0.020372387021780014,
+        "gap": 0.16046257317066193,
+        "silhouette": 0.15847699344158173,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.6118072289156626,
+        "map@k": 0.5456610011474469,
+        "random_precision": 0.06435635557958386,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.5255555555555556,
+          "map@k": 0.4704452160493827,
+          "random_precision": 0.05358080902801291,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.6356923076923077,
+          "map@k": 0.5664899877899878,
+          "random_precision": 0.06734035308617273,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.36626506024096384,
+          "map@k": 0.2715011235417861,
+          "random_precision": 0.03788683429829749,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.5455421686746988,
+          "map@k": 0.47715522407088673,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.21071428571428572,
+          "map@k": 0.1667049319727891,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.3,
+            "map@k": 0.23899572649572648,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.18571428571428572,
+            "map@k": 0.15815759637188212,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.0875,
+            "map@k": 0.05671130952380952,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.2381853461265564,
+        "inter_cos": 0.03883972018957138,
+        "gap": 0.19934561848640442,
+        "silhouette": 0.011082121171057224,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    },
+    "fasttext|title_clean": {
+      "method": "fasttext",
+      "variant": "title_clean",
+      "family": "advanced",
+      "dim": 100,
+      "ms_per_text": 0.01,
+      "fit_seconds": 1.19,
+      "query_ms": 0.056,
+      "category1_code": {
+        "precision@k": 0.9057831325301204,
+        "map@k": 0.8890979154714095,
+        "random_precision": 0.20628573044222745,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.7411111111111112,
+          "map@k": 0.7029400352733687,
+          "random_precision": 0.1570364449865466,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.9513846153846154,
+          "map@k": 0.9406493284493284,
+          "random_precision": 0.21992399410687755,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.9120481927710843,
+          "map@k": 0.9096552878179385,
+          "random_precision": 0.16099005345864992,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.8860240963855421,
+          "map@k": 0.8644078217632434,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.4142857142857143,
+          "map@k": 0.35623582766439904,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.5923076923076923,
+            "map@k": 0.5418253968253968,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.22857142857142856,
+            "map@k": 0.17379818594104307,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.2875,
+            "map@k": 0.2142857142857143,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.9277516007423401,
+        "inter_cos": 0.5420862436294556,
+        "gap": 0.3856653571128845,
+        "silhouette": 0.384886234998703,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.5662650602409639,
+        "map@k": 0.4971478840532197,
+        "random_precision": 0.06435635557958386,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.43555555555555553,
+          "map@k": 0.37192945326278665,
+          "random_precision": 0.05358080902801291,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.6024615384615385,
+          "map@k": 0.5318237571951858,
+          "random_precision": 0.06734035308617273,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.3072289156626506,
+          "map@k": 0.21402036718301778,
+          "random_precision": 0.03788683429829749,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.551566265060241,
+          "map@k": 0.49281479356579755,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.19642857142857142,
+          "map@k": 0.12340419501133784,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.33076923076923076,
+            "map@k": 0.22219780219780222,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.1,
+            "map@k": 0.04263038548752835,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.0625,
+            "map@k": 0.033541666666666664,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.9575788378715515,
+        "inter_cos": 0.5946164727210999,
+        "gap": 0.36296236515045166,
+        "silhouette": -0.13033127784729004,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    },
+    "sbert_multilingual|title_clean": {
+      "method": "sbert_multilingual",
+      "variant": "title_clean",
+      "family": "advanced",
+      "dim": 384,
+      "ms_per_text": 1.325,
+      "fit_seconds": 0.0,
+      "query_ms": 1.086,
+      "category1_code": {
+        "precision@k": 0.8621686746987952,
+        "map@k": 0.8382133295085102,
+        "random_precision": 0.20628573044222745,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.69,
+          "map@k": 0.644120811287478,
+          "random_precision": 0.1570364449865466,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.9098461538461539,
+          "map@k": 0.8919620268620267,
+          "random_precision": 0.21992399410687755,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.9096385542168675,
+          "map@k": 0.8949526678141136,
+          "random_precision": 0.16099005345864992,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.6501204819277109,
+          "map@k": 0.5778024478867853,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.5928571428571429,
+          "map@k": 0.503640873015873,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.6692307692307692,
+            "map@k": 0.5923382173382173,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.4714285714285714,
+            "map@k": 0.3951587301587302,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.575,
+            "map@k": 0.4544295634920635,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.578267514705658,
+        "inter_cos": 0.3612574636936188,
+        "gap": 0.21701005101203918,
+        "silhouette": 0.15260300040245056,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.5445783132530121,
+        "map@k": 0.4774953863071333,
+        "random_precision": 0.06435635557958386,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.41555555555555557,
+          "map@k": 0.3504387125220459,
+          "random_precision": 0.05358080902801291,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.5803076923076923,
+          "map@k": 0.5126803113553113,
+          "random_precision": 0.06734035308617273,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.3301204819277108,
+          "map@k": 0.25079783419391855,
+          "random_precision": 0.03788683429829749,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.3643373493975904,
+          "map@k": 0.3019126984126984,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.32142857142857145,
+          "map@k": 0.2223653628117914,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.36153846153846153,
+            "map@k": 0.26307387057387055,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.2857142857142857,
+            "map@k": 0.1870294784580499,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.2875,
+            "map@k": 0.1871329365079365,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.6264250874519348,
+        "inter_cos": 0.38962849974632263,
+        "gap": 0.23679658770561218,
+        "silhouette": -0.10386022180318832,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    },
+    "mbert_mean|title_clean": {
+      "method": "mbert_mean",
+      "variant": "title_clean",
+      "family": "advanced",
+      "dim": 768,
+      "ms_per_text": 2.426,
+      "fit_seconds": 0.0,
+      "query_ms": 1.434,
+      "category1_code": {
+        "precision@k": 0.8937349397590362,
+        "map@k": 0.8797756741250717,
+        "random_precision": 0.20628573044222745,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.7411111111111112,
+          "map@k": 0.7116613756613757,
+          "random_precision": 0.1570364449865466,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.936,
+          "map@k": 0.9263304029304028,
+          "random_precision": 0.21992399410687755,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.9457831325301205,
+          "map@k": 0.9430292598967298,
+          "random_precision": 0.16099005345864992,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.7525301204819277,
+          "map@k": 0.7099132721361637,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.33214285714285713,
+          "map@k": 0.24169359410430838,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.4230769230769231,
+            "map@k": 0.2932081807081807,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.2714285714285714,
+            "map@k": 0.2089795918367347,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.2375,
+            "map@k": 0.18660714285714286,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.6916768550872803,
+        "inter_cos": 0.5395300388336182,
+        "gap": 0.1521468162536621,
+        "silhouette": 0.1846129298210144,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.5910843373493976,
+        "map@k": 0.5267339835532606,
+        "random_precision": 0.06435635557958386,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.46111111111111114,
+          "map@k": 0.4089611992945326,
+          "random_precision": 0.05358080902801291,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.6270769230769231,
+          "map@k": 0.5593479853479854,
+          "random_precision": 0.06734035308617273,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.3927710843373494,
+          "map@k": 0.3012598011091987,
+          "random_precision": 0.03788683429829749,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.42650602409638555,
+          "map@k": 0.35958444359448377,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.16785714285714284,
+          "map@k": 0.09821995464852606,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.2230769230769231,
+            "map@k": 0.11786630036630033,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.07142857142857142,
+            "map@k": 0.057738095238095234,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.1625,
+            "map@k": 0.10171626984126984,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.7191069722175598,
+        "inter_cos": 0.560124933719635,
+        "gap": 0.1589820384979248,
+        "silhouette": -0.029175203293561935,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    },
+    "clip_text|title_clean": {
+      "method": "clip_text",
+      "variant": "title_clean",
+      "family": "advanced",
+      "dim": 512,
+      "ms_per_text": 1.451,
+      "fit_seconds": 0.0,
+      "query_ms": 1.016,
+      "category1_code": {
+        "precision@k": 0.8828915662650603,
+        "map@k": 0.8646305220883536,
+        "random_precision": 0.20628573044222745,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.6966666666666667,
+          "map@k": 0.653370811287478,
+          "random_precision": 0.1570364449865466,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.9344615384615385,
+          "map@k": 0.9231332112332113,
+          "random_precision": 0.21992399410687755,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.9397590361445783,
+          "map@k": 0.9336302352266207,
+          "random_precision": 0.16099005345864992,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.5990361445783132,
+          "map@k": 0.5428512143813349,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.5464285714285714,
+          "map@k": 0.4888917233560091,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.6230769230769231,
+            "map@k": 0.575546398046398,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.5142857142857142,
+            "map@k": 0.4455442176870748,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.45,
+            "map@k": 0.38600694444444444,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.7854083180427551,
+        "inter_cos": 0.7445484399795532,
+        "gap": 0.040859878063201904,
+        "silhouette": 0.0721723809838295,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.5759036144578313,
+        "map@k": 0.5053579078217633,
+        "random_precision": 0.06435635557958386,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.46,
+          "map@k": 0.3870559964726631,
+          "random_precision": 0.05358080902801291,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.608,
+          "map@k": 0.5381184371184371,
+          "random_precision": 0.06734035308617273,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.36987951807228914,
+          "map@k": 0.27795658825779307,
+          "random_precision": 0.03788683429829749,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.3402409638554217,
+          "map@k": 0.2874368448852098,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.22857142857142856,
+          "map@k": 0.17712726757369612,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.2692307692307692,
+            "map@k": 0.19001526251526252,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.15714285714285714,
+            "map@k": 0.14444444444444443,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.225,
+            "map@k": 0.18478174603174602,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.8058336973190308,
+        "inter_cos": 0.7492966055870056,
+        "gap": 0.056537091732025146,
+        "silhouette": -0.1088956668972969,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    },
+    "bow|text_enriched": {
+      "method": "bow",
+      "variant": "text_enriched",
+      "family": "classic",
+      "dim": 1166,
+      "ms_per_text": 0.008,
+      "fit_seconds": 0.01,
+      "query_ms": 0.022,
+      "category1_code": {
+        "precision@k": 0.9590361445783132,
+        "map@k": 0.9506490724803978,
+        "random_precision": 0.20970444217478934,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.9322222222222222,
+          "map@k": 0.9141552028218696,
+          "random_precision": 0.15838376560500392,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.9664615384615385,
+          "map@k": 0.9607550671550672,
+          "random_precision": 0.22391632184026847,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.9975903614457832,
+          "map@k": 0.9969095429336392,
+          "random_precision": 0.17514034856310562,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.8715662650602409,
+          "map@k": 0.8591145534519028,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.4785714285714286,
+          "map@k": 0.4448455215419501,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.7,
+            "map@k": 0.6771794871794873,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.32857142857142857,
+            "map@k": 0.2960884353741497,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.25,
+            "map@k": 0.19746527777777778,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.1709422469139099,
+        "inter_cos": 0.012801316566765308,
+        "gap": 0.15814092755317688,
+        "silhouette": 0.14818298816680908,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.6997590361445784,
+        "map@k": 0.6478185599541022,
+        "random_precision": 0.06555412827298003,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.7022222222222222,
+          "map@k": 0.6596455026455026,
+          "random_precision": 0.054670310564464114,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.699076923076923,
+          "map@k": 0.6445434065934066,
+          "random_precision": 0.06856810856149212,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.5084337349397591,
+          "map@k": 0.42878466245936125,
+          "random_precision": 0.04052209112682837,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.6332530120481927,
+          "map@k": 0.5808939920680455,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.34285714285714286,
+          "map@k": 0.28785714285714287,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.5615384615384615,
+            "map@k": 0.512020757020757,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.21428571428571427,
+            "map@k": 0.11873015873015873,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.1,
+            "map@k": 0.07157738095238095,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.2501932382583618,
+        "inter_cos": 0.029566043987870216,
+        "gap": 0.22062718868255615,
+        "silhouette": 0.07482051849365234,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    },
+    "tfidf_word|text_enriched": {
+      "method": "tfidf_word",
+      "variant": "text_enriched",
+      "family": "classic",
+      "dim": 4432,
+      "ms_per_text": 0.01,
+      "fit_seconds": 0.02,
+      "query_ms": 0.024,
+      "category1_code": {
+        "precision@k": 0.9648192771084337,
+        "map@k": 0.9567360872059667,
+        "random_precision": 0.20970444217478934,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.9377777777777778,
+          "map@k": 0.9235771604938272,
+          "random_precision": 0.15838376560500392,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.9723076923076923,
+          "map@k": 0.9659185592185593,
+          "random_precision": 0.22391632184026847,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.9987951807228915,
+          "map@k": 0.9983902275769746,
+          "random_precision": 0.17514034856310562,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.8751807228915662,
+          "map@k": 0.8655019124115509,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.475,
+          "map@k": 0.4359268707482994,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.6923076923076923,
+            "map@k": 0.6579700854700855,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.32857142857142857,
+            "map@k": 0.2960884353741497,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.25,
+            "map@k": 0.19746527777777778,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.06921170651912689,
+        "inter_cos": 0.0027607122901827097,
+        "gap": 0.06645099073648453,
+        "silhouette": 0.07683868706226349,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.7159036144578313,
+        "map@k": 0.6633295836406852,
+        "random_precision": 0.06555412827298003,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.7255555555555555,
+          "map@k": 0.6858558201058201,
+          "random_precision": 0.054670310564464114,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.7132307692307692,
+          "map@k": 0.6570915489272632,
+          "random_precision": 0.06856810856149212,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.5277108433734939,
+          "map@k": 0.4620811818703384,
+          "random_precision": 0.04052209112682837,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.64,
+          "map@k": 0.5952544702620004,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.3357142857142857,
+          "map@k": 0.2654591836734694,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.5615384615384615,
+            "map@k": 0.4905067155067155,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.18571428571428572,
+            "map@k": 0.06909297052154195,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.1,
+            "map@k": 0.07157738095238095,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.11827994883060455,
+        "inter_cos": 0.0085744084790349,
+        "gap": 0.10970553755760193,
+        "silhouette": 0.06526461243629456,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    },
+    "tfidf_char|text_enriched": {
+      "method": "tfidf_char",
+      "variant": "text_enriched",
+      "family": "classic",
+      "dim": 9071,
+      "ms_per_text": 0.045,
+      "fit_seconds": 0.07,
+      "query_ms": 0.079,
+      "category1_code": {
+        "precision@k": 0.9633734939759037,
+        "map@k": 0.9560998278829604,
+        "random_precision": 0.20970444217478934,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.9133333333333333,
+          "map@k": 0.8949691358024691,
+          "random_precision": 0.15838376560500392,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.9772307692307692,
+          "map@k": 0.9730283272283273,
+          "random_precision": 0.22391632184026847,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.9975903614457832,
+          "map@k": 0.9969310575635876,
+          "random_precision": 0.17514034856310562,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.8797590361445783,
+          "map@k": 0.8593488238668963,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.5571428571428572,
+          "map@k": 0.512013888888889,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.8,
+            "map@k": 0.7692277167277167,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.4,
+            "map@k": 0.3971428571428572,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.3,
+            "map@k": 0.19455357142857144,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.1367761790752411,
+        "inter_cos": 0.018960535526275635,
+        "gap": 0.11781564354896545,
+        "silhouette": 0.11966773122549057,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.7040963855421687,
+        "map@k": 0.6535604663552167,
+        "random_precision": 0.06555412827298003,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.7055555555555556,
+          "map@k": 0.6622636684303351,
+          "random_precision": 0.054670310564464114,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.7036923076923077,
+          "map@k": 0.6511503488574917,
+          "random_precision": 0.06856810856149212,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.5144578313253012,
+          "map@k": 0.43999999999999995,
+          "random_precision": 0.04052209112682837,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.6419277108433735,
+          "map@k": 0.5958808487919933,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.3892857142857143,
+          "map@k": 0.3359339569160998,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.6615384615384615,
+            "map@k": 0.6038003663003663,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.2,
+            "map@k": 0.12969387755102038,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.1125,
+            "map@k": 0.0811111111111111,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.2145385593175888,
+        "inter_cos": 0.029928479343652725,
+        "gap": 0.18461008369922638,
+        "silhouette": 0.09268631041049957,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    },
+    "fasttext|text_enriched": {
+      "method": "fasttext",
+      "variant": "text_enriched",
+      "family": "advanced",
+      "dim": 100,
+      "ms_per_text": 0.015,
+      "fit_seconds": 2.88,
+      "query_ms": 0.04,
+      "category1_code": {
+        "precision@k": 0.9780722891566265,
+        "map@k": 0.9725010518263532,
+        "random_precision": 0.20970444217478934,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.9677777777777777,
+          "map@k": 0.9571529982363317,
+          "random_precision": 0.15838376560500392,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.9809230769230769,
+          "map@k": 0.976751282051282,
+          "random_precision": 0.22391632184026847,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.9987951807228915,
+          "map@k": 0.9986746987951808,
+          "random_precision": 0.17514034856310562,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.9433734939759036,
+          "map@k": 0.9355421686746987,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.5285714285714286,
+          "map@k": 0.5115674603174603,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.8153846153846154,
+            "map@k": 0.7914743589743589,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.4142857142857143,
+            "map@k": 0.41428571428571426,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.1625,
+            "map@k": 0.1418402777777778,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.8257977962493896,
+        "inter_cos": 0.5295892357826233,
+        "gap": 0.29620856046676636,
+        "silhouette": 0.41802355647087097,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.7159036144578313,
+        "map@k": 0.6686940141518455,
+        "random_precision": 0.06555412827298003,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.6977777777777778,
+          "map@k": 0.6542918871252204,
+          "random_precision": 0.054670310564464114,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.7209230769230769,
+          "map@k": 0.6726822954822955,
+          "random_precision": 0.06856810856149212,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.4855421686746988,
+          "map@k": 0.4208581946834958,
+          "random_precision": 0.04052209112682837,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.6812048192771084,
+          "map@k": 0.6202911965321605,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.3535714285714286,
+          "map@k": 0.28781887755102037,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.6076923076923076,
+            "map@k": 0.533519536019536,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.21428571428571427,
+            "map@k": 0.11124716553287982,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.0625,
+            "map@k": 0.043055555555555555,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.8800036907196045,
+        "inter_cos": 0.5691284537315369,
+        "gap": 0.3108752369880676,
+        "silhouette": 0.08175846934318542,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    },
+    "sbert_multilingual|text_enriched": {
+      "method": "sbert_multilingual",
+      "variant": "text_enriched",
+      "family": "advanced",
+      "dim": 384,
+      "ms_per_text": 1.056,
+      "fit_seconds": 0.0,
+      "query_ms": 0.845,
+      "category1_code": {
+        "precision@k": 0.9279518072289157,
+        "map@k": 0.9142456492637215,
+        "random_precision": 0.20970444217478934,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.8822222222222222,
+          "map@k": 0.8615511463844797,
+          "random_precision": 0.15838376560500392,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.9406153846153846,
+          "map@k": 0.9288379731379732,
+          "random_precision": 0.22391632184026847,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.9879518072289156,
+          "map@k": 0.9857616179001721,
+          "random_precision": 0.17514034856310562,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.7402409638554217,
+          "map@k": 0.6973820042073055,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.7178571428571429,
+          "map@k": 0.6884452947845805,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.7461538461538462,
+            "map@k": 0.700558608058608,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.6285714285714286,
+            "map@k": 0.6048242630385487,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.75,
+            "map@k": 0.7419295634920635,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.5643163919448853,
+        "inter_cos": 0.35558784008026123,
+        "gap": 0.20872855186462402,
+        "silhouette": 0.17905806005001068,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.6804819277108434,
+        "map@k": 0.6309719831707783,
+        "random_precision": 0.06555412827298003,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.6677777777777778,
+          "map@k": 0.6331820987654321,
+          "random_precision": 0.054670310564464114,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.684,
+          "map@k": 0.6303599511599511,
+          "random_precision": 0.06856810856149212,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.5156626506024097,
+          "map@k": 0.44015968636450564,
+          "random_precision": 0.04052209112682837,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.4850602409638554,
+          "map@k": 0.42031295286967973,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.44285714285714284,
+          "map@k": 0.36011621315192743,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.5230769230769231,
+            "map@k": 0.41123626373626365,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.38571428571428573,
+            "map@k": 0.31944444444444436,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.3625,
+            "map@k": 0.3126339285714286,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.626162052154541,
+        "inter_cos": 0.38099631667137146,
+        "gap": 0.24516573548316956,
+        "silhouette": 0.01027541421353817,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    },
+    "mbert_mean|text_enriched": {
+      "method": "mbert_mean",
+      "variant": "text_enriched",
+      "family": "advanced",
+      "dim": 768,
+      "ms_per_text": 3.032,
+      "fit_seconds": 0.0,
+      "query_ms": 1.247,
+      "category1_code": {
+        "precision@k": 0.9383132530120482,
+        "map@k": 0.9257918340026773,
+        "random_precision": 0.20970444217478934,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.9044444444444445,
+          "map@k": 0.8872142857142857,
+          "random_precision": 0.15838376560500392,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.9476923076923077,
+          "map@k": 0.9364748473748474,
+          "random_precision": 0.22391632184026847,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.9939759036144579,
+          "map@k": 0.9925607190667433,
+          "random_precision": 0.17514034856310562,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.6816867469879518,
+          "map@k": 0.6345745840504876,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.45714285714285713,
+          "map@k": 0.4128344671201814,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.6,
+            "map@k": 0.5426282051282051,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.3142857142857143,
+            "map@k": 0.3023639455782313,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.35,
+            "map@k": 0.29858134920634927,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.7198066115379333,
+        "inter_cos": 0.6025733947753906,
+        "gap": 0.11723321676254272,
+        "silhouette": 0.18662168085575104,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.6949397590361446,
+        "map@k": 0.6493574843592055,
+        "random_precision": 0.06555412827298003,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.7,
+          "map@k": 0.6699933862433862,
+          "random_precision": 0.054670310564464114,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.6935384615384615,
+          "map@k": 0.6436429269143555,
+          "random_precision": 0.06856810856149212,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.5084337349397591,
+          "map@k": 0.43723178427997705,
+          "random_precision": 0.04052209112682837,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.4130120481927711,
+          "map@k": 0.32363114362210743,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.23214285714285715,
+          "map@k": 0.15947278911564625,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.35384615384615387,
+            "map@k": 0.2456837606837607,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.05714285714285714,
+            "map@k": 0.04428571428571428,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.1875,
+            "map@k": 0.12016865079365079,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.7435654997825623,
+        "inter_cos": 0.6177099347114563,
+        "gap": 0.12585556507110596,
+        "silhouette": 0.037160780280828476,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    },
+    "clip_text|text_enriched": {
+      "method": "clip_text",
+      "variant": "text_enriched",
+      "family": "advanced",
+      "dim": 512,
+      "ms_per_text": 1.981,
+      "fit_seconds": 0.0,
+      "query_ms": 0.916,
+      "category1_code": {
+        "precision@k": 0.9366265060240964,
+        "map@k": 0.926504016064257,
+        "random_precision": 0.20970444217478934,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.8877777777777778,
+          "map@k": 0.8711432980599647,
+          "random_precision": 0.15838376560500392,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.9501538461538461,
+          "map@k": 0.9418346764346766,
+          "random_precision": 0.22391632184026847,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.9903614457831326,
+          "map@k": 0.987766303308472,
+          "random_precision": 0.17514034856310562,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.5983132530120482,
+          "map@k": 0.5248016829221649,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.7285714285714285,
+          "map@k": 0.6859948979591836,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.7615384615384615,
+            "map@k": 0.7531196581196582,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.6,
+            "map@k": 0.5111507936507936,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.7875,
+            "map@k": 0.729905753968254,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.6852108836174011,
+        "inter_cos": 0.6186773180961609,
+        "gap": 0.06653356552124023,
+        "silhouette": 0.08249036222696304,
+        "n_items": 415,
+        "n_classes": 7
+      },
+      "category2_code": {
+        "precision@k": 0.724578313253012,
+        "map@k": 0.6839010361172582,
+        "random_precision": 0.06555412827298003,
+        "n_queries": 415,
+        "k": 10,
+        "short": {
+          "precision@k": 0.7055555555555556,
+          "map@k": 0.6657649911816579,
+          "random_precision": 0.054670310564464114,
+          "n_queries": 90,
+          "k": 10
+        },
+        "long": {
+          "precision@k": 0.7298461538461538,
+          "map@k": 0.6889233254840398,
+          "random_precision": 0.06856810856149212,
+          "n_queries": 325,
+          "k": 10
+        },
+        "ambiguous": {
+          "precision@k": 0.5614457831325301,
+          "map@k": 0.5043530584924732,
+          "random_precision": 0.04052209112682837,
+          "n_queries": 83,
+          "k": 10
+        },
+        "truncated": {
+          "precision@k": 0.4195180722891566,
+          "map@k": 0.3648534189668728,
+          "n_queries": 415
+        },
+        "handmade": {
+          "precision@k": 0.5107142857142857,
+          "map@k": 0.4494784580498866,
+          "n_queries": 28
+        },
+        "handmade_by_lang": {
+          "de": {
+            "precision@k": 0.5615384615384615,
+            "map@k": 0.5163553113553113,
+            "n_queries": 13
+          },
+          "fr": {
+            "precision@k": 0.34285714285714286,
+            "map@k": 0.29133219954648526,
+            "n_queries": 7
+          },
+          "en": {
+            "precision@k": 0.575,
+            "map@k": 0.47918154761904763,
+            "n_queries": 8
+          }
+        },
+        "intra_cos": 0.7284042239189148,
+        "inter_cos": 0.6248793601989746,
+        "gap": 0.10352486371994019,
+        "silhouette": -0.011435054242610931,
+        "n_items": 407,
+        "n_classes": 34
+      }
+    }
+  }
+}

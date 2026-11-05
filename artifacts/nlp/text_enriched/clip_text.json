@@ -1,0 +1,13 @@
+{
+  "method": "clip_text",
+  "variant": "text_enriched",
+  "family": "advanced",
+  "n": 1428,
+  "dim": 512,
+  "n_unique_texts": 1331,
+  "n_empty": 0,
+  "fit_seconds": 0.0,
+  "encode_seconds": 2.64,
+  "ms_per_text": 1.981,
+  "input_hash": "4e0bab1529fa691f"
+}

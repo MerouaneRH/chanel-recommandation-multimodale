@@ -1,0 +1,13 @@
+{
+  "method": "bow",
+  "variant": "text_enriched",
+  "family": "classic",
+  "n": 1428,
+  "dim": 1166,
+  "n_unique_texts": 1331,
+  "n_empty": 0,
+  "fit_seconds": 0.01,
+  "encode_seconds": 0.01,
+  "ms_per_text": 0.008,
+  "input_hash": "c2be8053deb21947"
+}

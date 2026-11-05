@@ -21,3 +21,6 @@ transformers>=4.44
 scikit-image>=0.24
 scikit-learn>=1.5
 tqdm>=4.66
+# Part 3 — text descriptors
+gensim>=4.3
+sentence-transformers>=3.0

@@ -64,3 +64,19 @@ vision:
 evaluation:
   k: 10
   tsne_perplexity: 30
+
+nlp:
+  artifacts: artifacts/nlp
+  variants: [title_clean, text_enriched]   # decision D2
+  batch_size: 32
+  sparse:
+    bow: {ngram_range: [1, 1], min_df: 1}
+    tfidf_word: {ngram_range: [1, 2], min_df: 1, sublinear_tf: true}
+    tfidf_char: {ngram_range: [3, 5], min_df: 2, sublinear_tf: true}   # char_wb: robust to German compounds
+  fasttext: {vector_size: 100, window: 5, min_count: 1, epochs: 50, min_n: 3, max_n: 5, sg: 1}
+  transformers:
+    sbert_multilingual: {hf_id: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2}
+    mbert_mean: {hf_id: bert-base-multilingual-cased}
+    clip_text: {hf_id: openai/clip-vit-base-patch32}
+  short_title_words: 3          # robustness: titles with at most this many words count as short
+  queries_file: data/queries/text_queries.csv

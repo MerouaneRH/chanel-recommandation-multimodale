@@ -127,6 +127,30 @@ def tsne_grid(points: dict[str, np.ndarray], labels: np.ndarray, title: str, nam
     return fig
 
 
+def paired_dots(a: pd.Series, b: pd.Series, label_a: str, label_b: str, title: str, name: str,
+                xlabel: str = "P@10", xlim: tuple[float, float] = (0, 1.08)) -> plt.Figure:
+    """Two values per method (e.g. two text variants), joined by a line,
+    sorted by the second value. Legend plus the change written on each row."""
+    order = b.sort_values().index
+    a, b = a.reindex(order), b.reindex(order)
+    fig, ax = plt.subplots(figsize=(7.5, 0.42 * len(order) + 1.4))
+    y = np.arange(len(order))
+    ax.hlines(y, a, b, color=MUTED, linewidth=1.5)
+    ax.scatter(a, y, s=46, color=CATEGORICAL[1], zorder=3, label=label_a, edgecolors=SURFACE, linewidths=1.5)
+    ax.scatter(b, y, s=46, color=CATEGORICAL[0], zorder=3, label=label_b, edgecolors=SURFACE, linewidths=1.5)
+    for yi, (va, vb) in enumerate(zip(a, b)):
+        ax.text(max(va, vb) + 0.012, yi, f"{vb - va:+.2f}", va="center", color=INK_2, fontsize=8)
+    ax.set_yticks(y, order)
+    ax.set_xlim(*xlim)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel(xlabel)
+    ax.legend(loc="lower left", frameon=False)
+    ax.set_title(title)
+    fig.tight_layout()
+    save(fig, name)
+    return fig
+
+
 def training_curves(history: list[dict], name: str) -> plt.Figure:
     h = pd.DataFrame(history)
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 3.4))
