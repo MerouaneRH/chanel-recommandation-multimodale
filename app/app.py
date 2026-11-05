@@ -21,7 +21,7 @@ import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
 from src.config import load_config  # noqa: E402
-from src.data.images import load_rgb  # noqa: E402
+from src.data.images import load_rgb, pad_to_square  # noqa: E402
 from src.recommendation.engine import InvalidQuery, Recommender, image_from_bytes  # noqa: E402
 
 MODES = {"image": "Recherche par image", "text": "Recherche par texte", "combined": "Recherche combinée"}
@@ -79,6 +79,12 @@ def quality_note(mode: str, image_method: str, text_method: str) -> str:
     return " · ".join(parts)
 
 
+@st.cache_data(max_entries=2000)
+def thumbnail(image_path: str, side: int = 320):
+    """Product image centred on a white square, so every card has the same height."""
+    return pad_to_square(load_rgb(image_path)).resize((side, side))
+
+
 def pick(label: str, keys: list[str], names: dict, widget=st.selectbox, **kwargs) -> str:
     """Show readable names, return the internal key (plain string options keep
     the widgets simple to test with streamlit.testing)."""
@@ -92,7 +98,7 @@ def css() -> None:
 .block-container {padding-top: 2rem; max-width: 1200px;}
 .card-title {font-size: 0.86rem; font-weight: 600; line-height: 1.2; margin-top: 0.3rem;}
 .card-meta {font-size: 0.76rem; color: #6b6a66; line-height: 1.3;}
-.noimg {height: 160px; display: flex; align-items: center; justify-content: center;
+.noimg {aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
         background: #f3f2ee; color: #898781; font-size: 0.8rem; border-radius: 4px;}
 </style>""", unsafe_allow_html=True)
 
@@ -104,7 +110,7 @@ def show_results(res: pd.DataFrame, mode: str, text_score: str = "cosinus") -> N
         for col, (_, r) in zip(cols, res.iloc[start:start + cols_per_row].iterrows()):
             with col:
                 if isinstance(r.image_path, str):
-                    st.image(load_rgb(r.image_path), use_container_width=True)
+                    st.image(thumbnail(r.image_path), use_container_width=True)
                 else:
                     st.markdown('<div class="noimg">pas d\'image</div>', unsafe_allow_html=True)
                 name = (r.url_name or r.title_clean or r.product_code)[:60]
