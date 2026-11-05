@@ -1,7 +1,7 @@
 {
-  "git_sha": "507dab14d039d31c6a921fadc4b54e19590a8d31",
-  "git_dirty": true,
-  "created": "2026-11-05T00:05:32+00:00",
+  "git_sha": "de0122147b1f47a8a1f54c07e175bcd149f58eaa",
+  "git_dirty": false,
+  "created": "2026-11-05T00:08:45+00:00",
   "protocol": {
     "k": 10,
     "n_gallery": 904,
@@ -17,7 +17,7 @@
       "family": "classic",
       "dim": 128,
       "ms_per_image": 1.39,
-      "query_ms": 0.022,
+      "query_ms": 0.025,
       "category1_code": {
         "precision@k": 0.6301980198019802,
         "map@k": 0.5523463774948923,
@@ -53,7 +53,7 @@
       "family": "classic",
       "dim": 40,
       "ms_per_image": 1.88,
-      "query_ms": 0.018,
+      "query_ms": 0.017,
       "category1_code": {
         "precision@k": 0.7638613861386139,
         "map@k": 0.7245807795065221,
@@ -89,7 +89,7 @@
       "family": "classic",
       "dim": 40,
       "ms_per_image": 1.87,
-      "query_ms": 0.02,
+      "query_ms": 0.019,
       "category1_code": {
         "precision@k": 0.6896039603960396,
         "map@k": 0.6214592173503064,
@@ -161,7 +161,7 @@
       "family": "classic",
       "dim": 1764,
       "ms_per_image": 1.67,
-      "query_ms": 0.095,
+      "query_ms": 0.103,
       "category1_code": {
         "precision@k": 0.8584158415841584,
         "map@k": 0.8380932736130757,
@@ -197,7 +197,7 @@
       "family": "deep",
       "dim": 2048,
       "ms_per_image": 8.02,
-      "query_ms": 0.066,
+      "query_ms": 0.085,
       "category1_code": {
         "precision@k": 0.8806930693069307,
         "map@k": 0.8522471711456859,
@@ -233,7 +233,7 @@
       "family": "deep",
       "dim": 1280,
       "ms_per_image": 5.73,
-      "query_ms": 0.042,
+      "query_ms": 0.045,
       "category1_code": {
         "precision@k": 0.8945544554455446,
         "map@k": 0.8688881030960238,
@@ -269,7 +269,7 @@
       "family": "deep",
       "dim": 512,
       "ms_per_image": 5.09,
-      "query_ms": 0.027,
+      "query_ms": 0.029,
       "category1_code": {
         "precision@k": 0.9158415841584159,
         "map@k": 0.8979889596102467,
@@ -305,7 +305,7 @@
       "family": "deep",
       "dim": 2048,
       "ms_per_image": 7.43,
-      "query_ms": 0.063,
+      "query_ms": 0.077,
       "category1_code": {
         "precision@k": 0.9222772277227723,
         "map@k": 0.9032649693540782,
