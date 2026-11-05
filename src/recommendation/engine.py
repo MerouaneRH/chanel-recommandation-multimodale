@@ -1,0 +1,212 @@
+"""Recommendation engine behind the platform (Part 4).
+
+Three search modes (S p.4-5, D p.11):
+- image    : uploaded image -> the k most similar product images
+- text     : free text -> the k products with the closest description
+- combined : image + text -> weighted fusion of both similarities
+
+The gallery embeddings are those computed in Parts 2 and 3; the engine only
+encodes the query, scores it against the gallery (cosine similarity) and
+ranks. Image and combined searches cover the 904 products with an image
+(decision D3); text search covers all 1 428 products.
+
+Usage:
+    rec = Recommender()
+    rec.search_text("sac à main noir en cuir")
+    rec.search_image(PIL.Image.open("bag.jpg"))
+    rec.search_combined(PIL.Image.open("bag.jpg"), "rouge", alpha=0.5)
+"""
+from __future__ import annotations
+
+import io
+import time
+from dataclasses import dataclass, field
+from functools import cached_property
+
+import numpy as np
+import pandas as pd
+import torch
+from PIL import Image
+
+from src.config import load_config, path
+from src.data.download import validate_image_bytes
+from src.data.images import load_rgb  # noqa: F401  (re-exported for the app)
+from src.evaluation.retrieval import cosine_matrix, top_k
+from src.nlp.encoders import load_encoder
+from src.nlp.extract import load_text_embeddings, variant_dir
+from src.recommendation.fusion import fuse, normalize_scores
+from src.vision.deep import build_extractor, encode_images, get_device
+from src.vision.extract import CLASSIC_METHODS, artifacts_dir, encode_classic, image_index, load_embeddings
+
+TEXT_FUSIONS = {"clip_text+fasttext": ("clip_text", "fasttext", 0.5)}
+RESULT_COLUMNS = ["product_code", "category1_code", "category2_code", "url_name", "title_clean",
+                  "price", "image_path", "itemurl"]
+
+
+class InvalidQuery(ValueError):
+    """Raised for an empty text or an unreadable image; the message is shown to the user."""
+
+
+def image_from_bytes(data: bytes) -> Image.Image:
+    """Decode an uploaded file into RGB (transparency flattened on white).
+    Raises InvalidQuery for anything that is not a sane image."""
+    try:
+        validate_image_bytes(data)
+    except ValueError as exc:
+        raise InvalidQuery(f"Image illisible : {exc}") from exc
+    with Image.open(io.BytesIO(data)) as im:
+        im.load()
+        if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+            rgba = im.convert("RGBA")
+            canvas = Image.new("RGB", rgba.size, (255, 255, 255))
+            canvas.paste(rgba, mask=rgba.getchannel("A"))
+            return canvas
+        return im.convert("RGB")
+
+
+def flatten_on_white(im: Image.Image) -> Image.Image:
+    """Same transparency handling for a PIL image already in memory."""
+    if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+        rgba = im.convert("RGBA")
+        canvas = Image.new("RGB", rgba.size, (255, 255, 255))
+        canvas.paste(rgba, mask=rgba.getchannel("A"))
+        return canvas
+    return im.convert("RGB")
+
+
+@dataclass
+class SearchResult:
+    results: pd.DataFrame
+    mode: str
+    methods: dict
+    ms: float
+    extra: dict = field(default_factory=dict)
+
+
+class Recommender:
+    def __init__(self, image_method: str | None = None, text_method: str | None = None):
+        cfg = load_config()["platform"]
+        self.cfg = cfg
+        self.k = cfg["k"]
+        self.image_method = image_method or cfg["default_image_method"]
+        self.text_method = text_method or cfg["default_text_method"]
+        self.variant = cfg["text_variant"]
+        self.products = pd.read_parquet(path("products"))
+        idx = image_index()
+        self.image_rows = idx.row.to_numpy()            # products row of each image embedding
+        self._image_emb: dict[str, np.ndarray] = {}
+        self._text_emb: dict[str, object] = {}
+        self._image_enc: dict[str, object] = {}
+        self._text_enc: dict[str, object] = {}
+
+    # ------------------------------------------------------------------ loading
+    def image_embeddings(self, method: str) -> np.ndarray:
+        if method not in self._image_emb:
+            self._image_emb[method] = load_embeddings(method)
+        return self._image_emb[method]
+
+    def text_embeddings(self, method: str):
+        if method not in self._text_emb:
+            self._text_emb[method] = load_text_embeddings(method, self.variant)
+        return self._text_emb[method]
+
+    def _image_encoder(self, method: str):
+        if method not in self._image_enc:
+            if method in CLASSIC_METHODS:
+                self._image_enc[method] = lambda ims, m=method: encode_classic(m, ims)
+            else:
+                state = None
+                base = method
+                if method == "resnet50_ft":
+                    base = "resnet50"
+                    state = torch.load(artifacts_dir() / "resnet50_ft.pt", map_location="cpu")
+                ext = build_extractor(base, get_device(), state_dict=state)
+                self._image_enc[method] = lambda ims, e=ext: encode_images(e, ims)
+        return self._image_enc[method]
+
+    def _text_encoder(self, method: str):
+        if method not in self._text_enc:
+            self._text_enc[method] = load_encoder(method, variant_dir(self.variant))
+        return self._text_enc[method]
+
+    # ------------------------------------------------------------------ scoring
+    def image_scores(self, image: Image.Image, method: str | None = None) -> np.ndarray:
+        """Cosine similarity of the query image to the 904 gallery images."""
+        method = method or self.image_method
+        q = self._image_encoder(method)([flatten_on_white(image)])
+        return cosine_matrix(q, self.image_embeddings(method))[0]
+
+    def text_scores(self, text: str, method: str | None = None) -> np.ndarray:
+        """Cosine similarity of the query text to the 1 428 product texts.
+        A fused text method (e.g. clip_text+fasttext) standardises then averages."""
+        method = method or self.text_method
+        if method in TEXT_FUSIONS:
+            a, b, w = TEXT_FUSIONS[method]
+            return fuse(self.text_scores(text, a), self.text_scores(text, b), w, "zscore")
+        q = self._text_encoder(method).encode([text])
+        return cosine_matrix(q, self.text_embeddings(method))[0]
+
+    # ------------------------------------------------------------------ search
+    def _results(self, rows: np.ndarray, scores: dict[str, np.ndarray]) -> pd.DataFrame:
+        out = self.products.loc[rows, RESULT_COLUMNS].reset_index(names="row")
+        out.insert(0, "rank", np.arange(1, len(rows) + 1))
+        for name, s in scores.items():
+            out[name] = s
+        return out
+
+    @staticmethod
+    def _exclude(scores: np.ndarray, rows: np.ndarray, exclude_rows) -> np.ndarray:
+        if exclude_rows is not None and len(exclude_rows):
+            scores = scores.copy()
+            scores[np.isin(rows, list(exclude_rows))] = -np.inf
+        return scores
+
+    @staticmethod
+    def _check_text(text: str) -> str:
+        if text is None or not str(text).strip():
+            raise InvalidQuery("Le texte de la requête est vide.")
+        return str(text).strip()
+
+    def search_image(self, image: Image.Image, k: int | None = None, method: str | None = None,
+                     exclude_rows=None) -> SearchResult:
+        t0 = time.perf_counter()
+        method = method or self.image_method
+        s = self._exclude(self.image_scores(image, method), self.image_rows, exclude_rows)
+        top = top_k(s[None, :], k or self.k)[0]
+        res = self._results(self.image_rows[top], {"score": s[top]})
+        return SearchResult(res, "image", {"image": method}, 1000 * (time.perf_counter() - t0))
+
+    def search_text(self, text: str, k: int | None = None, method: str | None = None,
+                    exclude_rows=None) -> SearchResult:
+        t0 = time.perf_counter()
+        text = self._check_text(text)
+        method = method or self.text_method
+        rows = np.arange(len(self.products))
+        s = self._exclude(self.text_scores(text, method), rows, exclude_rows)
+        top = top_k(s[None, :], k or self.k)[0]
+        res = self._results(rows[top], {"score": s[top]})
+        return SearchResult(res, "text", {"text": method}, 1000 * (time.perf_counter() - t0))
+
+    def search_combined(self, image: Image.Image, text: str, alpha: float = 0.5,
+                        k: int | None = None, image_method: str | None = None,
+                        text_method: str | None = None, exclude_rows=None) -> SearchResult:
+        """Weighted fusion over the products that have an image."""
+        t0 = time.perf_counter()
+        text = self._check_text(text)
+        im_m, tx_m = image_method or self.image_method, text_method or self.text_method
+        s_img = self.image_scores(image, im_m)
+        s_txt = self.text_scores(text, tx_m)[self.image_rows]
+        s = self._exclude(fuse(s_img, s_txt, alpha, self.cfg["fusion_norm"]), self.image_rows, exclude_rows)
+        top = top_k(s[None, :], k or self.k)[0]
+        res = self._results(self.image_rows[top], {
+            "score": s[top],
+            "sim_image": s_img[top], "sim_text": s_txt[top],
+            "z_image": normalize_scores(s_img)[top], "z_text": normalize_scores(s_txt)[top]})
+        return SearchResult(res, "combined", {"image": im_m, "text": tx_m}, 1000 * (time.perf_counter() - t0),
+                            {"alpha": alpha})
+
+    @cached_property
+    def examples(self) -> pd.DataFrame:
+        """Catalogue products with an image, for the 'pick an example' option."""
+        p = self.products.loc[self.image_rows]
+        return p[["product_code", "category1_code", "category2_code", "url_name", "image_path"]]

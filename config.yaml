@@ -80,3 +80,14 @@ nlp:
     clip_text: {hf_id: openai/clip-vit-base-patch32}
   short_title_words: 3          # robustness: titles with at most this many words count as short
   queries_file: data/queries/text_queries.csv
+
+platform:
+  k: 10
+  image_methods: [clip_vit_b32, resnet50_ft, efficientnet_b0, resnet50, hog, color_hsv]
+  text_methods: [clip_text, clip_text+fasttext, fasttext, sbert_multilingual, tfidf_char]
+  default_image_method: clip_vit_b32
+  default_text_method: clip_text          # text search: best on free multilingual queries (Part 3)
+  default_combined_text_method: clip_text+fasttext   # combined search: best fusion on train queries (fusion.json)
+  text_variant: text_enriched
+  fusion_norm: zscore          # per-query standardisation of each score vector before weighting
+  alpha_grid: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]

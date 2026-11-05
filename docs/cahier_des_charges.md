@@ -73,17 +73,19 @@ Preuves : `notebooks/03_text_descriptors.ipynb` (généré par `scripts/build_te
 - [x] Réduction de dimension + visualisation pour détecter des clusters — S p.4, D p.10
 
 ## Partie 4 — Plateforme de recommandation
-- [ ] Interface Streamlit ou Dash — S p.4, D p.11
-- [ ] Option 1, recherche par image : upload → 10 articles visuellement les plus similaires, avec leurs images — S p.4, D p.11
-- [ ] Option 2, recherche par texte : saisie → 10 articles les plus proches, avec descriptions **et** images — S p.4, D p.11
-- [ ] Option 3, recherche combinée : image + texte → similarités visuelle et textuelle combinées → 10 articles — S p.5, D p.11
-- [ ] Similarité cosinus entre descripteurs — S p.5, D p.12
-- [ ] Pondération des similarités pour l'option combinée — S p.5, D p.12
-- [ ] Validation sur des cas pratiques concrets — S p.5, D p.12
+
+Preuves : `app/app.py` (Streamlit), `src/recommendation/`, `notebooks/04_platform_validation.ipynb` (pondération et cas pratiques), métriques `artifacts/metrics/fusion.json`, tests `tests/test_platform.py` (dont un passage de l'application dans ses trois modes). Pondération : z-score par requête puis α · image + (1 − α) · texte, α choisi sur les requêtes `train`.
+- [x] Interface Streamlit ou Dash — S p.4, D p.11
+- [x] Option 1, recherche par image : upload → 10 articles visuellement les plus similaires, avec leurs images — S p.4, D p.11
+- [x] Option 2, recherche par texte : saisie → 10 articles les plus proches, avec descriptions **et** images — S p.4, D p.11
+- [x] Option 3, recherche combinée : image + texte → similarités visuelle et textuelle combinées → 10 articles — S p.5, D p.11
+- [x] Similarité cosinus entre descripteurs — S p.5, D p.12
+- [x] Pondération des similarités pour l'option combinée — S p.5, D p.12
+- [x] Validation sur des cas pratiques concrets — S p.5, D p.12
 
 ## Livrables
-- [ ] Code source documenté : extraction des descripteurs, comparaisons, plateforme — S p.5, D p.13
-- [ ] Prototype fonctionnel, exécutable et démontrable — S p.5, D p.13
+- [x] Code source documenté : extraction des descripteurs, comparaisons, plateforme — S p.5, D p.13. `README.md` décrit l'installation, la reproduction et le lancement
+- [x] Prototype fonctionnel, exécutable et démontrable — S p.5, D p.13
 
 ## Modalités de rendu
 - [ ] Rendu avant le **21 décembre à minuit** — S p.5 (voir désaccord n°1)

@@ -24,3 +24,5 @@ tqdm>=4.66
 # Part 3 — text descriptors
 gensim>=4.3
 sentence-transformers>=3.0
+# Part 4 — platform
+streamlit>=1.38

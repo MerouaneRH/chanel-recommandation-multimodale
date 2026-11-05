@@ -1,0 +1,196 @@
+"""Plateforme de recommandation multimodale Chanel (partie 4).
+
+Lancement, depuis la racine du projet :
+    streamlit run app/app.py
+
+Trois modes (S p.4-5, D p.11) : recherche par image, par texte, combinée.
+Les embeddings de la galerie viennent des parties 2 et 3 ; l'application
+encode seulement la requête puis classe les produits par similarité cosinus.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import pandas as pd  # noqa: E402
+import streamlit as st  # noqa: E402
+
+from src.config import load_config  # noqa: E402
+from src.data.images import load_rgb  # noqa: E402
+from src.recommendation.engine import InvalidQuery, Recommender, image_from_bytes  # noqa: E402
+
+MODES = {"image": "Recherche par image", "text": "Recherche par texte", "combined": "Recherche combinée"}
+LABELS = {
+    "clip_vit_b32": "CLIP ViT-B/32 (défaut)", "resnet50_ft": "ResNet50 fine-tuné",
+    "efficientnet_b0": "EfficientNet-B0", "resnet50": "ResNet50 (ImageNet)",
+    "hog": "HOG (forme, classique)", "color_hsv": "Histogramme HSV (couleur, classique)",
+    "clip_text": "CLIP texte (défaut)", "clip_text+fasttext": "CLIP texte + FastText",
+    "fasttext": "FastText", "sbert_multilingual": "SBERT multilingue", "tfidf_char": "TF-IDF n-grammes de caractères",
+}
+EXAMPLE_TEXTS = ["sac à main noir en cuir", "red lipstick", "ohrringe aus weißgold mit diamanten",
+                 "lunettes de soleil", "eau de parfum für damen"]
+
+
+@st.cache_resource(show_spinner="Chargement des modèles et des embeddings…")
+def get_recommender() -> Recommender:
+    return Recommender()
+
+
+@st.cache_data
+def metrics() -> dict:
+    out = {}
+    for name in ("visual", "text", "fusion"):
+        f = ROOT / "artifacts" / "metrics" / f"{name}.json"
+        out[name] = json.loads(f.read_text()) if f.exists() else {}
+    return out
+
+
+def default_alpha(image_method: str, text_method: str) -> float:
+    """Image weight chosen on train queries in fusion.json, else 0.5."""
+    r = metrics()["fusion"].get("combined", {}).get(f"{image_method}|{text_method}|title|zscore")
+    return float(r["alpha_chosen_on_train"]) if r else 0.5
+
+
+def quality_note(mode: str, image_method: str, text_method: str) -> str:
+    m = metrics()
+    parts = []
+    if mode in ("image", "combined"):
+        v = m["visual"].get("methods", {}).get(image_method)
+        if v:
+            parts.append(f"image : P@10 {v['category1_code']['precision@k']:.2f} (univers), "
+                         f"{v['category2_code']['precision@k']:.2f} (sous-catégorie)")
+    if mode in ("text", "combined"):
+        t = m["text"].get("methods", {}).get(f"{text_method}|text_enriched")
+        if t:
+            parts.append(f"texte : P@10 requêtes libres {t['category1_code']['handmade']['precision@k']:.2f} (univers)")
+    return " · ".join(parts)
+
+
+def pick(label: str, keys: list[str], names: dict, widget=st.selectbox, **kwargs) -> str:
+    """Show readable names, return the internal key (plain string options keep
+    the widgets simple to test with streamlit.testing)."""
+    shown = [names.get(k, k) for k in keys]
+    return keys[shown.index(widget(label, shown, **kwargs))]
+
+
+def css() -> None:
+    st.markdown("""
+<style>
+.block-container {padding-top: 2rem; max-width: 1200px;}
+.card-title {font-size: 0.86rem; font-weight: 600; line-height: 1.2; margin-top: 0.3rem;}
+.card-meta {font-size: 0.76rem; color: #6b6a66; line-height: 1.3;}
+.noimg {height: 160px; display: flex; align-items: center; justify-content: center;
+        background: #f3f2ee; color: #898781; font-size: 0.8rem; border-radius: 4px;}
+</style>""", unsafe_allow_html=True)
+
+
+def show_results(res: pd.DataFrame, mode: str) -> None:
+    cols_per_row = 5
+    for start in range(0, len(res), cols_per_row):
+        cols = st.columns(cols_per_row)
+        for col, (_, r) in zip(cols, res.iloc[start:start + cols_per_row].iterrows()):
+            with col:
+                if isinstance(r.image_path, str):
+                    st.image(load_rgb(r.image_path), use_container_width=True)
+                else:
+                    st.markdown('<div class="noimg">pas d\'image</div>', unsafe_allow_html=True)
+                name = (r.url_name or r.title_clean or r.product_code)[:60]
+                st.markdown(f'<div class="card-title">{r["rank"]}. {name}</div>', unsafe_allow_html=True)
+                desc = (r.title_clean or "—")[:70]
+                price = f"{r.price:,.0f} €".replace(",", " ")
+                score = (f"image {r.sim_image:.2f} · texte {r.sim_text:.2f}" if mode == "combined"
+                         else f"cosinus {r.score:.3f}")
+                st.markdown(f'<div class="card-meta">{r.category2_code} · {price}<br>{desc}<br>{score}</div>',
+                            unsafe_allow_html=True)
+
+
+def image_input(rec: Recommender, key: str):
+    """Uploaded image, or a catalogue example (excluded from its own results)."""
+    source = st.radio("Image", ["Charger une image", "Exemple du catalogue"], horizontal=True, key=f"{key}_src")
+    if source == "Charger une image":
+        up = st.file_uploader("Image du produit (JPG, PNG, WEBP)", type=["jpg", "jpeg", "png", "webp"], key=f"{key}_up")
+        if up is None:
+            return None, None
+        return image_from_bytes(up.getvalue()), None
+    ex = rec.examples
+    cat = st.selectbox("Univers", sorted(ex.category1_code.unique()), key=f"{key}_cat")
+    sub = ex[ex.category1_code == cat]
+    labels = (sub.category2_code + " — " + sub.url_name.str.slice(0, 50) + " (" + sub.product_code + ")").tolist()
+    picked = st.selectbox("Produit", labels, key=f"{key}_prod")
+    choice = sub.index[labels.index(picked)]
+    return load_rgb(sub.loc[choice, "image_path"]), [choice]
+
+
+def main() -> None:
+    st.set_page_config(page_title="Recommandation Chanel", page_icon="◆", layout="wide")
+    css()
+    cfg = load_config()["platform"]
+    st.title("Recommandation multimodale de produits Chanel")
+    st.caption("Projet M2 Big Data — 1 428 produits Chanel Allemagne, dont 904 avec image. "
+               "Similarité cosinus entre descripteurs ; 10 résultats par requête.")
+
+    with st.sidebar:
+        mode = pick("Mode", list(MODES), MODES, widget=st.radio)
+        image_method = pick("Descripteur image", cfg["image_methods"], LABELS, disabled=mode == "text")
+        text_default = cfg["default_combined_text_method"] if mode == "combined" else cfg["default_text_method"]
+        text_method = pick("Descripteur texte", cfg["text_methods"], LABELS,
+                           index=cfg["text_methods"].index(text_default), disabled=mode == "image",
+                           key=f"text_method_{mode}")
+        alpha = 0.5
+        if mode == "combined":
+            alpha = st.slider("Poids de l'image (α)", 0.0, 1.0, default_alpha(image_method, text_method), 0.05,
+                              help="score = α · image + (1 − α) · texte, chaque score étant standardisé "
+                                   "sur la galerie. Valeur par défaut choisie sur les requêtes d'entraînement.")
+        k = st.number_input("Nombre de résultats", 5, 30, cfg["k"], 5)
+        note = quality_note(mode, image_method, text_method)
+        if note:
+            st.caption(f"Qualité mesurée (pertinence = même catégorie) — {note}")
+
+    rec = get_recommender()
+    try:
+        if mode == "image":
+            img, exclude = image_input(rec, "img")
+            if img is None:
+                st.info("Chargez une image ou choisissez un produit du catalogue.")
+                return
+            c1, c2 = st.columns([1, 4])
+            c1.image(img, caption="Requête", use_container_width=True)
+            out = rec.search_image(img, k=int(k), method=image_method, exclude_rows=exclude)
+        elif mode == "text":
+            ex = st.pills("Exemples", EXAMPLE_TEXTS, key="ex_text")
+            text = st.text_input("Description (allemand, français ou anglais)", value=ex or "",
+                                 placeholder="ex. schwarze Handtasche aus Leder")
+            if not text.strip():
+                st.info("Saisissez une description du produit recherché.")
+                return
+            out = rec.search_text(text, k=int(k), method=text_method)
+        else:
+            left, right = st.columns(2)
+            with left:
+                img, exclude = image_input(rec, "comb")
+            with right:
+                text = st.text_input("Texte complémentaire", placeholder="ex. rot, lammleder, gold")
+                if img is not None:
+                    st.image(img, caption="Image de la requête", width=180)
+            if img is None or not text.strip():
+                st.info("La recherche combinée demande une image et un texte.")
+                return
+            out = rec.search_combined(img, text, alpha=alpha, k=int(k), image_method=image_method,
+                                      text_method=text_method, exclude_rows=exclude)
+    except InvalidQuery as exc:
+        st.error(str(exc))
+        return
+
+    methods = ", ".join(LABELS.get(v, v) for v in out.methods.values())
+    extra = f" · α = {out.extra['alpha']:.2f}" if "alpha" in out.extra else ""
+    st.subheader(f"{len(out.results)} produits recommandés")
+    st.caption(f"{methods}{extra} · {out.ms:.0f} ms")
+    show_results(out.results, out.mode)
+
+
+main()

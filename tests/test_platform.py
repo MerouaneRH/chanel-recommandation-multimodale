@@ -1,0 +1,144 @@
+"""Tests for Part 4: score fusion, recommendation engine, Streamlit app smoke test."""
+from __future__ import annotations
+
+import io
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from src.config import ROOT
+from src.recommendation.fusion import fuse, normalize_scores
+
+ARTIFACTS_READY = (ROOT / "artifacts" / "vision" / "clip_vit_b32.npy").exists() and \
+    (ROOT / "artifacts" / "nlp" / "text_enriched" / "clip_text.npy").exists()
+needs_artifacts = pytest.mark.skipif(not ARTIFACTS_READY, reason="run the Part 2 and 3 extraction first")
+
+
+# --------------------------------------------------------------------------- fusion
+def test_normalize_scores_ignores_excluded_items():
+    s = np.array([1.0, 2.0, 3.0, -np.inf])
+    z = normalize_scores(s, "zscore")
+    assert np.isneginf(z[3])
+    assert np.isclose(z[:3].mean(), 0) and np.isclose(z[:3].std(), 1)
+    m = normalize_scores(s, "minmax")
+    assert m[:3].tolist() == pytest.approx([0, 0.5, 1])
+
+
+def test_fuse_extremes_and_validation():
+    img = np.array([0.9, 0.1, 0.5])
+    txt = np.array([0.0, 1.0, 0.2])
+    assert np.argmax(fuse(img, txt, 1.0)) == 0
+    assert np.argmax(fuse(img, txt, 0.0)) == 1
+    both = fuse(np.stack([img, img]), np.stack([txt, txt]), 0.5)
+    assert both.shape == (2, 3) and np.allclose(both[0], both[1])
+    with pytest.raises(ValueError):
+        fuse(img, txt, 1.5)
+
+
+def test_fuse_is_scale_invariant_with_zscore():
+    img = np.array([0.90, 0.80, 0.85, 0.95])
+    txt = np.array([0.1, 0.4, 0.2, 0.3])
+    a = fuse(img, txt, 0.5)
+    b = fuse(img * 10 + 3, txt * 0.1, 0.5)  # rescaling either side must not change the fusion
+    assert np.allclose(a, b)
+
+
+# --------------------------------------------------------------------------- engine
+@pytest.fixture(scope="module")
+def rec():
+    if not ARTIFACTS_READY:
+        pytest.skip("artifacts missing")
+    from src.recommendation.engine import Recommender
+    return Recommender()
+
+
+def png(im: Image.Image) -> bytes:
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_image_from_bytes_rejects_corrupt_and_flattens_alpha():
+    from src.recommendation.engine import InvalidQuery, image_from_bytes
+    with pytest.raises(InvalidQuery):
+        image_from_bytes(b"definitely not an image")
+    with pytest.raises(InvalidQuery):
+        image_from_bytes(png(Image.new("RGB", (40, 40)))[:50])
+    im = image_from_bytes(png(Image.new("RGBA", (40, 40), (0, 0, 0, 0))))
+    assert im.mode == "RGB" and np.asarray(im).min() == 255
+
+
+@needs_artifacts
+def test_text_search_returns_k_sorted_results(rec):
+    out = rec.search_text("red lipstick", k=10)
+    r = out.results
+    assert len(r) == 10 and r["rank"].tolist() == list(range(1, 11))
+    assert (np.diff(r.score.to_numpy()) <= 1e-9).all()
+    assert {"product_code", "category2_code", "image_path", "score"} <= set(r.columns)
+    assert r.category2_code.eq("LIPS").sum() >= 5
+
+
+@needs_artifacts
+def test_empty_text_is_rejected(rec):
+    from src.recommendation.engine import InvalidQuery
+    with pytest.raises(InvalidQuery):
+        rec.search_text("   ")
+
+
+@needs_artifacts
+def test_image_search_excludes_query_and_stays_in_category(rec):
+    from src.data.images import load_rgb
+    row = int(rec.examples[rec.examples.category1_code.eq("WATCHES")].index[0])
+    img = load_rgb(rec.products.image_path[row])
+    with_self = rec.search_image(img, k=5)
+    assert with_self.results.row.iloc[0] == row  # identical image ranks first
+    out = rec.search_image(img, k=10, exclude_rows=[row])
+    assert row not in out.results.row.tolist()
+    assert out.results.image_path.notna().all()
+    assert out.results.category1_code.eq("WATCHES").mean() >= 0.8
+
+
+@needs_artifacts
+def test_combined_alpha_one_equals_image_search(rec):
+    from src.data.images import load_rgb
+    row = int(rec.examples.index[0])
+    img = load_rgb(rec.products.image_path[row])
+    a = rec.search_image(img, k=10, exclude_rows=[row]).results.row.tolist()
+    b = rec.search_combined(img, "schwarz", alpha=1.0, k=10, exclude_rows=[row]).results.row.tolist()
+    assert a == b
+    c = rec.search_combined(img, "schwarz", alpha=0.5, k=10, exclude_rows=[row])
+    assert {"sim_image", "sim_text"} <= set(c.results.columns)
+
+
+@needs_artifacts
+@pytest.mark.parametrize("method", ["hog", "resnet50_ft"])
+def test_other_image_methods_work(rec, method):
+    from src.data.images import load_rgb
+    img = load_rgb(rec.products.image_path[int(rec.examples.index[3])])
+    assert len(rec.search_image(img, k=10, method=method).results) == 10
+
+
+# --------------------------------------------------------------------------- app smoke test
+@needs_artifacts
+def test_streamlit_app_runs_all_modes():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(ROOT / "app" / "app.py"), default_timeout=180)
+    at.run()
+    assert not at.exception
+    assert any("Recommandation multimodale" in t.value for t in at.title)
+    # image mode with a catalogue example
+    at.radio(key="img_src").set_value("Exemple du catalogue").run()
+    assert not at.exception
+    assert any("produits recommandés" in s.value for s in at.subheader)
+    # text mode
+    at.sidebar.radio[0].set_value("Recherche par texte").run()
+    at.text_input[0].set_value("red lipstick").run()
+    assert not at.exception
+    assert any("produits recommandés" in s.value for s in at.subheader)
+    # combined mode needs both inputs
+    at.sidebar.radio[0].set_value("Recherche combinée").run()
+    at.radio(key="comb_src").set_value("Exemple du catalogue").run()
+    at.text_input[0].set_value("rosa").run()
+    assert not at.exception
+    assert any("produits recommandés" in s.value for s in at.subheader)
