@@ -1,7 +1,7 @@
 {
-  "git_sha": "58e0eaafe6252d717e837733fe798befd1ceb7e5",
-  "git_dirty": false,
-  "created": "2026-11-05T00:21:51+00:00",
+  "git_sha": "7f166cb55e5fd39c9630e5f5842f32ac246a4d37",
+  "git_dirty": true,
+  "created": "2026-11-05T00:24:31+00:00",
   "protocol": {
     "k": 10,
     "n_gallery": 1428,
@@ -10,7 +10,8 @@
     "n_ambiguous_queries": 83,
     "n_handmade_queries": 28,
     "queries": "test split, non-empty title; same for both variants",
-    "exclusions": "the query itself and products with the identical text",
+    "exclusions": "the query itself and products with the identical text (with_duplicates: the query itself only)",
+    "fitting": "sparse and FastText models are fitted without labels on the texts of all products, test queries included (transductive)",
     "relevance": "same label as the query",
     "class_structure": "test products with a non-empty title"
   },
@@ -22,13 +23,20 @@
       "dim": 667,
       "ms_per_text": 0.012,
       "fit_seconds": 0.01,
-      "query_ms": 0.027,
+      "query_ms": 0.226,
       "category1_code": {
         "precision@k": 0.8785542168674699,
         "map@k": 0.8690810862497609,
         "random_precision": 0.20628573044222745,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.899277108433735,
+          "map@k": 0.8920447504302926,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.6944444444444444,
           "map@k": 0.679450176366843,
@@ -90,6 +98,13 @@
         "random_precision": 0.06435635557958386,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.6209638554216868,
+          "map@k": 0.5619264267956178,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.4633333333333333,
           "map@k": 0.4233606701940035,
@@ -153,13 +168,20 @@
       "dim": 1977,
       "ms_per_text": 0.006,
       "fit_seconds": 0.01,
-      "query_ms": 0.028,
+      "query_ms": 0.38,
       "category1_code": {
         "precision@k": 0.8843373493975903,
         "map@k": 0.8724951233505449,
         "random_precision": 0.20628573044222745,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.9031325301204819,
+          "map@k": 0.8927938420348058,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.7233333333333334,
           "map@k": 0.7083346560846561,
@@ -221,6 +243,13 @@
         "random_precision": 0.06435635557958386,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.6178313253012048,
+          "map@k": 0.5544055132092998,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.4922222222222222,
           "map@k": 0.4488311287477954,
@@ -284,13 +313,20 @@
       "dim": 5493,
       "ms_per_text": 0.029,
       "fit_seconds": 0.03,
-      "query_ms": 0.063,
+      "query_ms": 0.595,
       "category1_code": {
         "precision@k": 0.9163855421686747,
         "map@k": 0.9005786001147447,
         "random_precision": 0.20628573044222745,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.9325301204819277,
+          "map@k": 0.9201667622872443,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.7755555555555556,
           "map@k": 0.7515427689594356,
@@ -352,6 +388,13 @@
         "random_precision": 0.06435635557958386,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.640722891566265,
+          "map@k": 0.5786804838401224,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.5255555555555556,
           "map@k": 0.4704452160493827,
@@ -415,13 +458,20 @@
       "dim": 100,
       "ms_per_text": 0.01,
       "fit_seconds": 1.19,
-      "query_ms": 0.041,
+      "query_ms": 0.094,
       "category1_code": {
         "precision@k": 0.9057831325301204,
         "map@k": 0.8890979154714095,
         "random_precision": 0.20628573044222745,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.9262650602409639,
+          "map@k": 0.9125393000573724,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.7411111111111112,
           "map@k": 0.7029400352733687,
@@ -483,6 +533,13 @@
         "random_precision": 0.06435635557958386,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.62,
+          "map@k": 0.5581234051853673,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.43555555555555553,
           "map@k": 0.37192945326278665,
@@ -546,13 +603,20 @@
       "dim": 384,
       "ms_per_text": 1.325,
       "fit_seconds": 0.0,
-      "query_ms": 1.097,
+      "query_ms": 84.693,
       "category1_code": {
         "precision@k": 0.8621686746987952,
         "map@k": 0.8382133295085102,
         "random_precision": 0.20628573044222745,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.8903614457831325,
+          "map@k": 0.8725209409064831,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.69,
           "map@k": 0.644120811287478,
@@ -614,6 +678,13 @@
         "random_precision": 0.06435635557958386,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.5896385542168675,
+          "map@k": 0.5291463951042265,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.41555555555555557,
           "map@k": 0.3504387125220459,
@@ -677,13 +748,20 @@
       "dim": 768,
       "ms_per_text": 2.426,
       "fit_seconds": 0.0,
-      "query_ms": 1.407,
+      "query_ms": 81.699,
       "category1_code": {
         "precision@k": 0.8937349397590362,
         "map@k": 0.8797756741250717,
         "random_precision": 0.20628573044222745,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.9151807228915663,
+          "map@k": 0.9051075731497418,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.7411111111111112,
           "map@k": 0.7116613756613757,
@@ -745,6 +823,13 @@
         "random_precision": 0.06435635557958386,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.6342168674698795,
+          "map@k": 0.5729183161216292,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.46111111111111114,
           "map@k": 0.4089611992945326,
@@ -808,13 +893,20 @@
       "dim": 512,
       "ms_per_text": 1.451,
       "fit_seconds": 0.0,
-      "query_ms": 0.993,
+      "query_ms": 69.126,
       "category1_code": {
         "precision@k": 0.8828915662650603,
         "map@k": 0.8646305220883536,
         "random_precision": 0.20628573044222745,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.9036144578313253,
+          "map@k": 0.8890120481927712,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.6966666666666667,
           "map@k": 0.653370811287478,
@@ -876,6 +968,13 @@
         "random_precision": 0.06435635557958386,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.6086746987951808,
+          "map@k": 0.5489630904570664,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.46,
           "map@k": 0.3870559964726631,
@@ -939,13 +1038,20 @@
       "dim": 1166,
       "ms_per_text": 0.008,
       "fit_seconds": 0.01,
-      "query_ms": 0.015,
+      "query_ms": 0.233,
       "category1_code": {
         "precision@k": 0.9590361445783132,
         "map@k": 0.9506490724803978,
         "random_precision": 0.20970444217478934,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.9592771084337349,
+          "map@k": 0.9508900363358194,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.9322222222222222,
           "map@k": 0.9141552028218696,
@@ -1007,6 +1113,13 @@
         "random_precision": 0.06555412827298003,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.704578313253012,
+          "map@k": 0.6539429145152037,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.7022222222222222,
           "map@k": 0.6596455026455026,
@@ -1070,13 +1183,20 @@
       "dim": 4432,
       "ms_per_text": 0.01,
       "fit_seconds": 0.02,
-      "query_ms": 0.021,
+      "query_ms": 0.407,
       "category1_code": {
         "precision@k": 0.9648192771084337,
         "map@k": 0.9567360872059667,
         "random_precision": 0.20970444217478934,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.9648192771084337,
+          "map@k": 0.9567360872059667,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.9377777777777778,
           "map@k": 0.9235771604938272,
@@ -1138,6 +1258,13 @@
         "random_precision": 0.06555412827298003,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.7183132530120482,
+          "map@k": 0.6664171720897194,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.7255555555555555,
           "map@k": 0.6858558201058201,
@@ -1201,13 +1328,20 @@
       "dim": 9071,
       "ms_per_text": 0.045,
       "fit_seconds": 0.07,
-      "query_ms": 0.069,
+      "query_ms": 0.793,
       "category1_code": {
         "precision@k": 0.9633734939759037,
         "map@k": 0.9560998278829604,
         "random_precision": 0.20970444217478934,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.9633734939759037,
+          "map@k": 0.9560998278829604,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.9133333333333333,
           "map@k": 0.8949691358024691,
@@ -1269,6 +1403,13 @@
         "random_precision": 0.06555412827298003,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.7065060240963855,
+          "map@k": 0.6563024342267026,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.7055555555555556,
           "map@k": 0.6622636684303351,
@@ -1332,13 +1473,20 @@
       "dim": 100,
       "ms_per_text": 0.015,
       "fit_seconds": 2.88,
-      "query_ms": 0.037,
+      "query_ms": 0.092,
       "category1_code": {
         "precision@k": 0.9780722891566265,
         "map@k": 0.9725010518263532,
         "random_precision": 0.20970444217478934,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.9780722891566265,
+          "map@k": 0.9725010518263532,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.9677777777777777,
           "map@k": 0.9571529982363317,
@@ -1400,6 +1548,13 @@
         "random_precision": 0.06555412827298003,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.7228915662650602,
+          "map@k": 0.6760139127940333,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.6977777777777778,
           "map@k": 0.6542918871252204,
@@ -1463,13 +1618,20 @@
       "dim": 384,
       "ms_per_text": 1.056,
       "fit_seconds": 0.0,
-      "query_ms": 0.621,
+      "query_ms": 11.476,
       "category1_code": {
         "precision@k": 0.9279518072289157,
         "map@k": 0.9142456492637215,
         "random_precision": 0.20970444217478934,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.9289156626506024,
+          "map@k": 0.9152590361445783,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.8822222222222222,
           "map@k": 0.8615511463844797,
@@ -1531,6 +1693,13 @@
         "random_precision": 0.06555412827298003,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.6840963855421687,
+          "map@k": 0.6349035666475427,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.6677777777777778,
           "map@k": 0.6331820987654321,
@@ -1594,13 +1763,20 @@
       "dim": 768,
       "ms_per_text": 3.032,
       "fit_seconds": 0.0,
-      "query_ms": 1.336,
+      "query_ms": 14.754,
       "category1_code": {
         "precision@k": 0.9383132530120482,
         "map@k": 0.9257918340026773,
         "random_precision": 0.20970444217478934,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.9383132530120482,
+          "map@k": 0.9257918340026773,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.9044444444444445,
           "map@k": 0.8872142857142857,
@@ -1662,6 +1838,13 @@
         "random_precision": 0.06555412827298003,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.7,
+          "map@k": 0.6553911428025025,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.7,
           "map@k": 0.6699933862433862,
@@ -1725,13 +1908,20 @@
       "dim": 512,
       "ms_per_text": 1.981,
       "fit_seconds": 0.0,
-      "query_ms": 0.896,
+      "query_ms": 9.648,
       "category1_code": {
         "precision@k": 0.9366265060240964,
         "map@k": 0.926504016064257,
         "random_precision": 0.20970444217478934,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.9371084337349398,
+          "map@k": 0.9272985274431059,
+          "random_precision": 0.20985300698237938,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.8877777777777778,
           "map@k": 0.8711432980599647,
@@ -1793,6 +1983,13 @@
         "random_precision": 0.06555412827298003,
         "n_queries": 415,
         "k": 10,
+        "with_duplicates": {
+          "precision@k": 0.7296385542168675,
+          "map@k": 0.6897105735868645,
+          "random_precision": 0.06571373088710834,
+          "n_queries": 415,
+          "k": 10
+        },
         "short": {
           "precision@k": 0.7055555555555556,
           "map@k": 0.6657649911816579,

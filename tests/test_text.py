@@ -75,6 +75,21 @@ def test_benchmark_helpers():
     assert r["map@k"] == pytest.approx((1.0 + 1.0) / 2)  # q1 has one relevant item, ranked first
 
 
+def test_text_report_protocols():
+    f = ROOT / "artifacts" / "metrics" / "text.json"
+    if not f.exists():
+        pytest.skip("run python -m src.evaluation.text_benchmark first")
+    r = json.loads(f.read_text())
+    for key, m in r["methods"].items():
+        for lab in ("category1_code", "category2_code"):
+            x = m[lab]
+            # allowing identical texts back can only add easy matches for the title variant
+            if m["variant"] == "title_clean":
+                assert x["with_duplicates"]["precision@k"] >= x["precision@k"] - 1e-9
+            assert 0 <= x["truncated"]["precision@k"] <= 1
+            assert x["handmade"]["n_queries"] == r["protocol"]["n_handmade_queries"]
+
+
 def test_handmade_queries_use_existing_labels():
     q = pd.read_csv(ROOT / load_config()["nlp"]["queries_file"])
     products = pd.read_parquet(path("products")) if path("products").exists() else None

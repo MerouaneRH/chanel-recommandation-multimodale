@@ -30,7 +30,9 @@ méthodes avancées (word embeddings ou Transformers) ; tester davantage est val
 | avancée, Transformer | `clip_text` | encodeur texte de CLIP ViT-B/32 | pré-entraîné |
 
 Les méthodes « corpus » sont entraînées sur les textes uniques (les titres répétés comptent une
-fois, voir la partie 1). Les n-grammes de caractères et les sous-mots de FastText visent les mots
+fois, voir la partie 1), ceux de tous les produits, requêtes de test comprises. Cet apprentissage
+n'utilise aucune étiquette (vocabulaire, IDF, vecteurs de mots) : c'est le fonctionnement normal
+d'un catalogue, dont tous les textes sont connus à l'avance. Les n-grammes de caractères et les sous-mots de FastText visent les mots
 composés allemands (« kalbsleder », « lammleder » partagent « leder »).
 
 **Deux variantes de texte (décision D2).** `title_clean` : le titre seul, en allemand, comme le
@@ -39,8 +41,10 @@ demande le sujet. `text_enriched` : le nom du produit tiré de l'URL suivi du ti
 **Protocole.** Requêtes : les 415 produits du split `test` dont le titre n'est pas vide (les mêmes
 pour les deux variantes). Galerie : les 1 428 produits. Une requête ne retrouve ni elle-même ni un
 produit au texte strictement identique : des textes identiques ont des vecteurs identiques, ce qui
-avantagerait toutes les méthodes de la même façon et masquerait les différences. Pertinent = même
-étiquette (`category1_code` ou `category2_code`, décision D1). C'est une approximation.
+avantagerait toutes les méthodes de la même façon et masquerait les différences. La colonne
+« P@10 avec doublons » remet ces textes identiques dans la galerie (seule la requête est exclue),
+pour vérifier que les conclusions ne dépendent pas de ce choix. Pertinent = même étiquette
+(`category1_code` ou `category2_code`, décision D1). C'est une approximation.
 
 **Robustesse (S p.4).** Mêmes mesures sur les titres courts (3 mots ou moins), sur les titres
 ambigus (un même titre utilisé dans plusieurs `category2_code`), et avec des requêtes tronquées à
@@ -84,7 +88,7 @@ pl.paired_dots(f1t["P@10"], f1e["P@10"], "titre seul", "texte enrichi",
                "P@10 par méthode, pertinence = même category1_code", "txt_variant_cat1", xlim=(0.5, 1.08));
 pl.paired_dots(f2t["P@10"], f2e["P@10"], "titre seul", "texte enrichi",
                "P@10 par méthode, pertinence = même category2_code", "txt_variant_cat2", xlim=(0.3, 0.85));"""),
-("code", """cols = ["P@10", "mAP@10", "hasard P@10", "P@10 requêtes libres", "écart", "silhouette"]
+("code", """cols = ["P@10", "P@10 avec doublons", "mAP@10", "hasard P@10", "P@10 requêtes libres", "écart", "silhouette"]
 print("category1_code")
 display(pd.concat({"titre seul": f1t[cols], "texte enrichi": f1e[cols]}, axis=1).round(3))
 print("category2_code")
@@ -162,8 +166,8 @@ pl.tsne_grid(pts, meta.category1_code.to_numpy()[sub], "t-SNE de chaque descript
 ("code", """cost = f1e[["famille", "dim", "ms/texte", "ms/requête"]].copy()
 cost["entraînement (s)"] = [report["methods"][f"{m}|text_enriched"]["fit_seconds"] for m in cost.index]
 display(cost.sort_values("ms/texte"))
-print("ms/texte : encodage des textes uniques, hors chargement du modèle (MPS pour les Transformers)."
-      " ms/requête : encodage d'une requête libre + score contre la galerie.")"""),
+print("ms/texte : encodage en lot des textes uniques, hors chargement du modèle (MPS pour les Transformers)."
+      " ms/requête : une requête libre à la fois (encodage + score contre la galerie + top 10), comme dans la plateforme.")"""),
 ("md", """## Synthèse
 
 Chiffres tirés de `artifacts/metrics/text.json` ; la cellule suivante les vérifie un par un.
@@ -171,7 +175,10 @@ Chiffres tirés de `artifacts/metrics/text.json` ; la cellule suivante les véri
 
 **Le texte enrichi l'emporte partout (décision D2).** Ajouter le nom du produit tiré de l'URL au
 titre améliore les 7 méthodes : +0,045 à +0,080 de P@10 en `category1_code`, +0,092 à +0,150 en
-`category2_code`. Le titre seul décrit la matière et la couleur ; le nom dit ce qu'est le produit.
+`category2_code`. Le gain se réduit sans tout effacer quand les textes identiques restent dans la
+galerie (+0,023 à +0,062 et +0,066 à +0,121) : le titre seul profite alors de ses nombreux
+doublons, souvent de la même catégorie. Le titre seul décrit la matière et la couleur ; le nom dit
+ce qu'est le produit.
 
 **Recherche produit → produit : les méthodes entraînées sur le corpus suffisent.**
 - Titre seul : TF-IDF sur n-grammes de caractères est la meilleure méthode sur les deux étiquettes
@@ -182,9 +189,11 @@ titre améliore les 7 méthodes : +0,045 à +0,080 de P@10 en `category1_code`, 
 
 **Requêtes libres : les Transformers multilingues prennent l'avantage.** Sur les 28 requêtes écrites
 à la main, CLIP texte (0,729) et SBERT multilingue (0,718) dépassent nettement les méthodes corpus
-(0,557 au mieux, TF-IDF caractères). L'écart vient des langues : en anglais, BoW et FastText tombent
+(0,557 au mieux, TF-IDF caractères). L'écart vient des langues. En anglais, BoW et FastText tombent
 à 0,25 et 0,16 (mots absents du vocabulaire allemand), alors que CLIP (0,79) et SBERT (0,75)
-tiennent. BERT multilingue moyenné, sans entraînement sur des phrases, est le plus faible (0,457).
+tiennent. En français, SBERT (0,63) devance CLIP (0,60). En allemand, la langue du catalogue, les
+méthodes corpus reprennent l'avantage : FastText 0,82 et TF-IDF caractères 0,80 contre 0,76 pour
+CLIP. BERT multilingue moyenné, sans entraînement sur des phrases, est le plus faible (0,457).
 Ces requêtes sont peu nombreuses (7 à 13 par langue) et écrites pour ce projet : ordre de grandeur,
 pas mesure fine.
 
@@ -198,9 +207,11 @@ pas mesure fine.
   0,5 pour toutes les méthodes ; CLIP texte est le meilleur (0,561) grâce au nom du produit.
 
 **Choix pour la plateforme (partie 4).** Galerie indexée sur le texte enrichi, requêtes encodées par
-CLIP texte : meilleur sur les requêtes libres et en `category2_code`, robuste aux trois langues, et
-dans le même espace que CLIP image, ce qui permettra de combiner les deux scores. Faiblesse connue :
-les requêtes très courtes (un ou deux mots) ; FastText ou TF-IDF y sont plus sûrs."""),
+CLIP texte : meilleur sur l'ensemble des requêtes libres et en `category2_code`, jamais loin du
+meilleur dans chaque langue, et dans le même espace que CLIP image, ce qui permettra de combiner
+les deux scores. Faiblesses connues : les requêtes très courtes (un ou deux mots) et l'allemand,
+où FastText fait mieux. Combiner les scores CLIP et FastText est une piste à tester dans la
+partie 4. Coût : environ 10 ms par requête pour CLIP sur MPS, contre 0,1 ms pour FastText."""),
 ("code", """# Vérification : chaque chiffre cité dans la synthèse doit correspondre à text.json
 F = {(lab, v): to_frame(report, lab, v) for lab in ["category1_code", "category2_code"] for v in ["title_clean", "text_enriched"]}
 r3 = lambda x: round(float(x), 3)
@@ -236,6 +247,15 @@ claims = {
     "tronqué mbert": (r3(drop["mbert_mean"]), 0.282), "tronqué sbert": (r3(drop["sbert_multilingual"]), 0.195),
     "ambigus meilleur": (e2["P@10 ambigus"].idxmax(), "clip_text"), "ambigus clip": (r3(e2.loc["clip_text", "P@10 ambigus"]), 0.561),
     "ambigus ~0.5": (bool(e2["P@10 ambigus"].between(0.45, 0.57).all()), True),
+    "gain doublons cat1 min": (r3((e1["P@10 avec doublons"] - F["category1_code", "title_clean"]["P@10 avec doublons"]).min()), 0.023),
+    "gain doublons cat1 max": (r3((e1["P@10 avec doublons"] - F["category1_code", "title_clean"]["P@10 avec doublons"]).max()), 0.062),
+    "gain doublons cat2 min": (r3((e2["P@10 avec doublons"] - t2["P@10 avec doublons"]).min()), 0.066),
+    "gain doublons cat2 max": (r3((e2["P@10 avec doublons"] - t2["P@10 avec doublons"]).max()), 0.121),
+    "sbert fr": (by_lang("sbert_multilingual", "fr"), 0.63), "clip fr": (by_lang("clip_text", "fr"), 0.60),
+    "fasttext de": (by_lang("fasttext", "de"), 0.82), "tfidf_char de": (by_lang("tfidf_char", "de"), 0.80),
+    "clip de": (by_lang("clip_text", "de"), 0.76),
+    "clip ms/requête ~10": (round(e1.loc["clip_text", "ms/requête"]), 10),
+    "fasttext ms/requête ~0.1": (round(e1.loc["fasttext", "ms/requête"], 1), 0.1),
 }
 bad = {k: (got, want) for k, (got, want) in claims.items() if got != want}
 print(f"{len(claims) - len(bad)} / {len(claims)} chiffres vérifiés")

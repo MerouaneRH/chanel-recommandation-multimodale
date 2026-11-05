@@ -8,7 +8,8 @@ For each method x text variant (decision D2), and both labels (D1):
 - hand-written free-text queries (data/queries/text_queries.csv: German,
   French, English): Precision@10 against the expected category
 - class structure on test products: intra/inter cosine, silhouette
-- cost: dimension, encoding time per text, query latency
+- cost: dimension, encoding time per text, latency of one free-text query
+- a variant where identical texts are allowed as results (only the query is excluded)
 
 Protocol:
 - queries = `test` split products with a non-empty title (same queries for
@@ -103,13 +104,18 @@ def run() -> dict:
                 if groups[i] is not None:
                     trunc_sim[row, groups == groups[i]] = -np.inf
             # hand-written queries
-            t0 = time.perf_counter()
             hm_sim = query_sim(enc, handmade["query"].tolist(), emb)
+            # latency as in the platform: one query at a time (encode + score + top k)
+            t0 = time.perf_counter()
+            for text in handmade["query"]:
+                top_k(query_sim(enc, [text], emb), k)
             r["query_ms"] = round(1000 * (time.perf_counter() - t0) / len(handmade), 3)
+            sim_dup = masked_similarities(emb)  # only the query itself excluded
             for lab in LABELS:
                 y = meta[lab].to_numpy()
                 r[lab] = {
                     **retrieval_metrics(sim, y, q, k),
+                    "with_duplicates": retrieval_metrics(sim_dup, y, q, k),
                     "short": retrieval_metrics(sim, y, q & meta.is_short.to_numpy(), k),
                     "long": retrieval_metrics(sim, y, q & ~meta.is_short.to_numpy(), k),
                     "ambiguous": retrieval_metrics(sim, y, q & meta.is_ambiguous.to_numpy(), k),
@@ -131,7 +137,10 @@ def run() -> dict:
                          "n_ambiguous_queries": int((q & meta.is_ambiguous).sum()),
                          "n_handmade_queries": int(len(handmade)),
                          "queries": "test split, non-empty title; same for both variants",
-                         "exclusions": "the query itself and products with the identical text",
+                         "exclusions": "the query itself and products with the identical text "
+                                       "(with_duplicates: the query itself only)",
+                         "fitting": "sparse and FastText models are fitted without labels on the "
+                                    "texts of all products, test queries included (transductive)",
                          "relevance": "same label as the query",
                          "class_structure": "test products with a non-empty title"},
             "methods": results}
@@ -146,6 +155,7 @@ def to_frame(report: dict, label: str, variant: str | None = None) -> pd.DataFra
         rows.append({"méthode": r["method"], "variante": r["variant"], "famille": r["family"],
                      "dim": r["dim"], "P@10": x["precision@k"], "mAP@10": x["map@k"],
                      "hasard P@10": x["random_precision"],
+                     "P@10 avec doublons": x["with_duplicates"]["precision@k"],
                      "P@10 courts": x["short"]["precision@k"], "P@10 longs": x["long"]["precision@k"],
                      "P@10 ambigus": x["ambiguous"]["precision@k"],
                      "P@10 tronqués": x["truncated"]["precision@k"],
