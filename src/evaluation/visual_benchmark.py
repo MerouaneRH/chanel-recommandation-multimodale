@@ -41,7 +41,8 @@ LABELS = ("category1_code", "category2_code")
 def git_state() -> dict:
     def run(*args):
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    return {"git_sha": run("rev-parse", "HEAD"), "git_dirty": bool(run("status", "--porcelain"))}
+    return {"git_sha": run("rev-parse", "HEAD"),
+            "git_dirty": bool(run("status", "--porcelain", "--", "."))}
 
 
 def available_methods() -> list[str]:
