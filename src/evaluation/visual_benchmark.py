@@ -41,8 +41,10 @@ LABELS = ("category1_code", "category2_code")
 def git_state() -> dict:
     def run(*args):
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    # Untracked files are
+    # outputs (e.g. a metrics file created by this very run); metrics depend on neither
     return {"git_sha": run("rev-parse", "HEAD"),
-            "git_dirty": bool(run("status", "--porcelain", "--", "."))}
+            "git_dirty": bool(run("status", "--porcelain", "--untracked-files=no", "--", "."))}
 
 
 def available_methods() -> list[str]:
