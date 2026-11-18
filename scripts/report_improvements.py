@@ -87,8 +87,9 @@ def improvements_section() -> list:
                f"les produits sans photo occupaient {pct(raw['share_without_photo_in_top_k'])} des places du top 10 "
                f"pour {pct(cv['gallery_share_without_photo'])} de la galerie. Leurs scores sont maintenant ramenés "
                "sur l'échelle des vraies photos par appariement de quantiles, appris sur les produits du train : "
-               f"{pct(calb['share_without_photo_in_top_k'])} des places, et une P@10 qui progresse "
-               f"({fr(raw[C2])} → {fr(calb[C2])} en sous-catégorie). Second défaut : quand un produit du catalogue "
+               f"{pct(calb['share_without_photo_in_top_k'])} des places, une P@10 en hausse en sous-catégorie "
+               f"({fr(raw[C2])} → {fr(calb[C2])}) et quasi stable en univers ({fr(raw[C1])} → {fr(calb[C1])}). "
+               "Second défaut : quand un produit du catalogue "
                "sert de requête, sa propre photo se retrouvait dans les images virtuelles de ses voisins ; elles "
                "sont désormais reconstruites sans les produits exclus."))
     return s
