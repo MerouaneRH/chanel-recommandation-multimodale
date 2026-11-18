@@ -29,7 +29,9 @@ LABELS = {
     "clip_vit_b32": "CLIP ViT-B/32 (défaut)", "resnet50_ft": "ResNet50 fine-tuné",
     "efficientnet_b0": "EfficientNet-B0", "resnet50": "ResNet50 (ImageNet)",
     "hog": "HOG (forme, classique)", "color_hsv": "Histogramme HSV (couleur, classique)",
-    "clip_text": "CLIP texte (défaut)", "clip_text+fasttext": "CLIP texte + FastText",
+    "clip_text": "CLIP texte", "clip_text+fasttext": "CLIP texte + FastText",
+    "hybrid_rrf4": "Hybride RRF : TF-IDF + FastText + CLIP + CLIP multilingue",
+    "hybrid_rrf3": "Hybride RRF : TF-IDF + FastText + CLIP", "mclip_text": "CLIP texte multilingue",
     "fasttext": "FastText", "sbert_multilingual": "SBERT multilingue", "tfidf_char": "TF-IDF n-grammes de caractères",
 }
 EXAMPLE_TEXTS = ["sac à main noir en cuir", "red lipstick", "ohrringe aus weißgold mit diamanten",
@@ -44,19 +46,27 @@ def get_recommender() -> Recommender:
 @st.cache_data
 def metrics() -> dict:
     out = {}
-    for name in ("visual", "text", "fusion"):
+    for name in ("visual", "text", "fusion", "improvements"):
         f = ROOT / "artifacts" / "metrics" / f"{name}.json"
         out[name] = json.loads(f.read_text()) if f.exists() else {}
     return out
 
 
-def default_alpha(image_method: str, text_method: str) -> float:
-    """Image weight chosen on train queries in fusion.json, else 0.5."""
+def improved(kind: str, key: str):
+    """Entry of improvements.json for a text method or a combined setting."""
+    return metrics()["improvements"].get(kind, {}).get(key)
+
+
+def default_alpha(image_method: str, text_method: str, attributes: bool) -> float:
+    """Image weight chosen on train queries (improvements.json, then fusion.json), else 0.5."""
+    r = improved("combined", f"{image_method} + {text_method}" + (" + attributs" if attributes else ""))
+    if r:
+        return float(r["alpha"])
     r = metrics()["fusion"].get("combined", {}).get(f"{image_method}|{text_method}|title|zscore")
     return float(r["alpha_chosen_on_train"]) if r else 0.5
 
 
-def quality_note(mode: str, image_method: str, text_method: str) -> str:
+def quality_note(mode: str, image_method: str, text_method: str, attributes: bool = False) -> str:
     m = metrics()
     parts = []
     if mode in ("image", "combined"):
@@ -67,13 +77,20 @@ def quality_note(mode: str, image_method: str, text_method: str) -> str:
     if mode in ("text", "combined"):
         t = m["text"].get("methods", {}).get(f"{text_method}|text_enriched")
         fused = m["fusion"].get("text_fusion", {}).get(text_method)
-        if t:
+        imp = improved("text", text_method + ("+attributs" if attributes else ""))
+        if imp:
+            parts.append(f"texte : P@10 requêtes libres {imp['category1_code']['free']:.2f} (univers)")
+        elif t:
             parts.append(f"texte : P@10 requêtes libres {t['category1_code']['handmade']['precision@k']:.2f} (univers)")
         elif fused:
             parts.append(f"texte : P@10 requêtes libres {fused['category1_code']['handmade']:.2f} (univers)")
     if mode == "combined":
         c = m["fusion"].get("combined", {}).get(f"{image_method}|{text_method}|title|zscore")
-        if c:
+        ci = improved("combined", f"{image_method} + {text_method}" + (" + attributs" if attributes else ""))
+        if ci:
+            parts.append(f"combiné : P@10 {ci['test']['category']['category1_code']:.2f} (univers), "
+                         f"couleur demandée {ci['test']['attribute']['fr']:.2f} (requête en français)")
+        elif c:
             parts.append(f"combiné : P@10 {c['test_at_chosen']['category1_code']:.2f} (univers) "
                          f"à α = {c['alpha_chosen_on_train']:.1f}")
     return " · ".join(parts)
@@ -90,6 +107,10 @@ def pick(label: str, keys: list[str], names: dict, widget=st.selectbox, **kwargs
     the widgets simple to test with streamlit.testing)."""
     shown = [names.get(k, k) for k in keys]
     return keys[shown.index(widget(label, shown, **kwargs))]
+
+
+def rec_default_attributes() -> bool:
+    return float(load_config()["platform"].get("attribute_weight", 0)) > 0
 
 
 def css() -> None:
@@ -112,14 +133,18 @@ def show_results(res: pd.DataFrame, mode: str, text_score: str = "cosinus") -> N
                 if isinstance(r.image_path, str):
                     st.image(thumbnail(r.image_path), use_container_width=True)
                 else:
-                    st.markdown('<div class="noimg">pas d\'image</div>', unsafe_allow_html=True)
+                    label = "sans photo<br>rapproché par le texte" if mode == "image" else "pas d'image"
+                    st.markdown(f'<div class="noimg" style="text-align:center">{label}</div>', unsafe_allow_html=True)
                 name = (r.url_name or r.title_clean or r.product_code)[:60]
                 st.markdown(f'<div class="card-title">{r["rank"]}. {name}</div>', unsafe_allow_html=True)
                 desc = (r.title_clean or "—")[:70]
                 price = f"{r.price:,.0f} €".replace(",", " ")
                 if mode == "combined":
-                    txt = f"texte {r.sim_text:.2f}" if text_score == "cosinus" else f"texte (z) {r.sim_text:+.2f}"
+                    txt = {"cosinus": f"texte {r.sim_text:.2f}", "rrf": f"texte RRF {r.sim_text:.3f}"}.get(
+                        text_score, f"texte (z) {r.sim_text:+.2f}")
                     score = f"image {r.sim_image:.2f} · {txt}"
+                elif mode == "text" and text_score == "rrf":
+                    score = f"score RRF {r.score:.2f}"
                 elif mode == "text" and text_score != "cosinus":
                     score = f"score fusionné (z) {r.score:+.2f}"
                 else:
@@ -160,13 +185,22 @@ def main() -> None:
         text_method = pick("Descripteur texte", cfg["text_methods"], LABELS,
                            index=cfg["text_methods"].index(text_default), disabled=mode == "image",
                            key=f"text_method_{mode}")
+        attributes, include_no_image = False, False
+        if mode in ("text", "combined"):
+            attributes = st.checkbox("Reclassement couleur / matière", value=rec_default_attributes(),
+                                     help="Les mots de couleur ou de matière de la requête (allemand, français, "
+                                          "anglais) favorisent les produits qui les portent.")
+        if mode == "image":
+            include_no_image = st.checkbox("Inclure les produits sans photo", value=False,
+                                           help="Les 524 produits sans photo sont rapprochés via les photos des "
+                                                "produits au texte le plus proche (descripteurs deep uniquement).")
         alpha = 0.5
         if mode == "combined":
-            alpha = st.slider("Poids de l'image (α)", 0.0, 1.0, default_alpha(image_method, text_method), 0.05,
+            alpha = st.slider("Poids de l'image (α)", 0.0, 1.0, default_alpha(image_method, text_method, attributes), 0.05,
                               help="score = α · image + (1 − α) · texte, chaque score étant standardisé "
                                    "sur la galerie. Valeur par défaut choisie sur les requêtes d'entraînement.")
         k = st.number_input("Nombre de résultats", 5, 30, cfg["k"], 5)
-        note = quality_note(mode, image_method, text_method)
+        note = quality_note(mode, image_method, text_method, attributes)
         if note:
             st.caption(f"Qualité mesurée (pertinence = même catégorie) — {note}")
 
@@ -178,7 +212,8 @@ def main() -> None:
                 st.info("Chargez une image ou choisissez un produit du catalogue.")
                 return
             st.image(img, caption="Requête", width=180)
-            out = rec.search_image(img, k=int(k), method=image_method, exclude_rows=exclude)
+            out = rec.search_image(img, k=int(k), method=image_method, exclude_rows=exclude,
+                                   include_no_image=include_no_image)
         elif mode == "text":
             ex = st.pills("Exemples", EXAMPLE_TEXTS, key="ex_text")
             text = st.text_input("Description (allemand, français ou anglais)", value=ex or "",
@@ -186,7 +221,7 @@ def main() -> None:
             if not text.strip():
                 st.info("Saisissez une description du produit recherché.")
                 return
-            out = rec.search_text(text, k=int(k), method=text_method)
+            out = rec.search_text(text, k=int(k), method=text_method, attributes=attributes)
         else:
             left, right = st.columns(2)
             with left:
@@ -199,7 +234,7 @@ def main() -> None:
                 st.info("La recherche combinée demande une image et un texte.")
                 return
             out = rec.search_combined(img, text, alpha=alpha, k=int(k), image_method=image_method,
-                                      text_method=text_method, exclude_rows=exclude)
+                                      text_method=text_method, exclude_rows=exclude, attributes=attributes)
     except InvalidQuery as exc:
         st.error(str(exc))
         return

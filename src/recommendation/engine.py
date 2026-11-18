@@ -34,16 +34,22 @@ from src.evaluation.retrieval import cosine_matrix, top_k
 from src.nlp.encoders import load_encoder
 from src.nlp.extract import load_text_embeddings, variant_dir
 from src.recommendation.fusion import fuse, normalize_scores
+from src.recommendation.hybrid import attribute_match, rerank_with_attributes, rrf, virtual_image_embeddings
 from src.vision.deep import build_extractor, encode_images, get_device
 from src.vision.extract import CLASSIC_METHODS, artifacts_dir, encode_classic, image_index, load_embeddings
 
 TEXT_FUSIONS = {"clip_text+fasttext": ("clip_text", "fasttext", 0.5)}
+# Reciprocal rank fusion of several encoders (src/recommendation/hybrid.py)
+TEXT_RRF = {"hybrid_rrf3": ("tfidf_char", "fasttext", "clip_text"),
+            "hybrid_rrf4": ("tfidf_char", "fasttext", "clip_text", "mclip_text")}
 RESULT_COLUMNS = ["product_code", "category1_code", "category2_code", "url_name", "title_clean",
                   "price", "image_path", "itemurl"]
 
 
 def score_kind(text_method: str) -> str:
-    """What a text score means: a cosine, or (for fused encoders) a z-score."""
+    """What a text score means: a cosine, a z-score (fused encoders) or an RRF score."""
+    if text_method in TEXT_RRF:
+        return "rrf"
     return "z-score" if text_method in TEXT_FUSIONS else "cosinus"
 
 
@@ -110,6 +116,8 @@ class Recommender:
         self._text_emb: dict[str, object] = {}
         self._image_enc: dict[str, object] = {}
         self._text_enc: dict[str, object] = {}
+        self._virtual: dict[str, np.ndarray] = {}
+        self.attr_weight = float(cfg.get("attribute_weight", 0.0))
 
     # ------------------------------------------------------------------ loading
     def image_embeddings(self, method: str) -> np.ndarray:
@@ -136,6 +144,24 @@ class Recommender:
                 self._image_enc[method] = lambda ims, e=ext: encode_images(e, ims)
         return self._image_enc[method]
 
+    def virtual_embeddings(self, method: str) -> np.ndarray:
+        """Image-space embeddings for the products without an image (text k-NN
+        over FastText enriched texts, see hybrid.virtual_image_embeddings)."""
+        if method not in self._virtual:
+            missing = np.setdiff1d(np.arange(len(self.products)), self.image_rows)
+            self._virtual[method] = virtual_image_embeddings(
+                load_text_embeddings("fasttext", self.variant), self.image_embeddings(method),
+                self.image_rows, missing, k=5)
+        return self._virtual[method]
+
+    @cached_property
+    def missing_rows(self) -> np.ndarray:
+        return np.setdiff1d(np.arange(len(self.products)), self.image_rows)
+
+    @cached_property
+    def attribute_texts(self) -> list[str]:
+        return (self.products.url_name.fillna("") + ", " + self.products.title_clean.fillna("")).tolist()
+
     def _text_encoder(self, method: str):
         if method not in self._text_enc:
             self._text_enc[method] = load_encoder(method, variant_dir(self.variant))
@@ -149,14 +175,20 @@ class Recommender:
         return cosine_matrix(q, self.image_embeddings(method))[0]
 
     def text_scores(self, text: str, method: str | None = None) -> np.ndarray:
-        """Cosine similarity of the query text to the 1 428 product texts.
-        A fused text method (e.g. clip_text+fasttext) standardises then averages."""
+        """Similarity of the query text to the 1 428 product texts."""
+        return self.text_scores_batch([text], method)[0]
+
+    def text_scores_batch(self, texts: list[str], method: str | None = None) -> np.ndarray:
+        """(n_queries, 1 428) text scores. Plain encoders give cosines; a fused
+        method standardises then averages (TEXT_FUSIONS) or fuses ranks (TEXT_RRF)."""
         method = method or self.text_method
         if method in TEXT_FUSIONS:
             a, b, w = TEXT_FUSIONS[method]
-            return fuse(self.text_scores(text, a), self.text_scores(text, b), w, "zscore")
-        q = self._text_encoder(method).encode([text])
-        return cosine_matrix(q, self.text_embeddings(method))[0]
+            return fuse(self.text_scores_batch(texts, a), self.text_scores_batch(texts, b), w, "zscore")
+        if method in TEXT_RRF:
+            return rrf([self.text_scores_batch(texts, m) for m in TEXT_RRF[method]])
+        q = self._text_encoder(method).encode(list(texts))
+        return cosine_matrix(q, self.text_embeddings(method))
 
     # ------------------------------------------------------------------ search
     def _results(self, rows: np.ndarray, scores: dict[str, np.ndarray]) -> pd.DataFrame:
@@ -180,21 +212,32 @@ class Recommender:
         return str(text).strip()
 
     def search_image(self, image: Image.Image, k: int | None = None, method: str | None = None,
-                     exclude_rows=None) -> SearchResult:
+                     exclude_rows=None, include_no_image: bool = False) -> SearchResult:
+        """With include_no_image, the 524 products without a photo are ranked too,
+        through their virtual image embeddings (deep descriptors only)."""
         t0 = time.perf_counter()
         method = method or self.image_method
-        s = self._exclude(self.image_scores(image, method), self.image_rows, exclude_rows)
+        rows = self.image_rows
+        s = self.image_scores(image, method)
+        if include_no_image and method not in CLASSIC_METHODS:
+            q = self._image_encoder(method)([flatten_on_white(image)])
+            s = np.concatenate([s, cosine_matrix(q, self.virtual_embeddings(method))[0]])
+            rows = np.concatenate([self.image_rows, self.missing_rows])
+        s = self._exclude(s, rows, exclude_rows)
         top = top_k(s[None, :], k or self.k)[0]
-        res = self._results(self.image_rows[top], {"score": s[top]})
-        return SearchResult(res, "image", {"image": method}, 1000 * (time.perf_counter() - t0))
+        res = self._results(rows[top], {"score": s[top]})
+        return SearchResult(res, "image", {"image": method}, 1000 * (time.perf_counter() - t0),
+                            {"include_no_image": bool(include_no_image)})
 
     def search_text(self, text: str, k: int | None = None, method: str | None = None,
-                    exclude_rows=None) -> SearchResult:
+                    exclude_rows=None, attributes: bool | None = None) -> SearchResult:
         t0 = time.perf_counter()
         text = self._check_text(text)
         method = method or self.text_method
         rows = np.arange(len(self.products))
         s = self._exclude(self.text_scores(text, method), rows, exclude_rows)
+        if self._use_attributes(attributes):
+            s = rerank_with_attributes(s, attribute_match(text, self.attribute_texts), self.attr_weight)
         top = top_k(s[None, :], k or self.k)[0]
         res = self._results(rows[top], {"score": s[top]})
         return SearchResult(res, "text", {"text": method}, 1000 * (time.perf_counter() - t0),
@@ -202,14 +245,19 @@ class Recommender:
 
     def search_combined(self, image: Image.Image, text: str, alpha: float = 0.5,
                         k: int | None = None, image_method: str | None = None,
-                        text_method: str | None = None, exclude_rows=None) -> SearchResult:
-        """Weighted fusion over the products that have an image."""
+                        text_method: str | None = None, exclude_rows=None,
+                        attributes: bool | None = None) -> SearchResult:
+        """Weighted fusion over the products that have an image, then optional
+        attribute re-ranking (colour / material words of the text)."""
         t0 = time.perf_counter()
         text = self._check_text(text)
         im_m, tx_m = image_method or self.image_method, text_method or self.text_method
         s_img = self.image_scores(image, im_m)
         s_txt = self.text_scores(text, tx_m)[self.image_rows]
         s = self._exclude(fuse(s_img, s_txt, alpha, self.cfg["fusion_norm"]), self.image_rows, exclude_rows)
+        if self._use_attributes(attributes):
+            texts = [self.attribute_texts[r] for r in self.image_rows]
+            s = rerank_with_attributes(s, attribute_match(text, texts), self.attr_weight)
         top = top_k(s[None, :], k or self.k)[0]
         res = self._results(self.image_rows[top], {
             "score": s[top],
@@ -217,6 +265,10 @@ class Recommender:
             "z_image": normalize_scores(s_img)[top], "z_text": normalize_scores(s_txt)[top]})
         return SearchResult(res, "combined", {"image": im_m, "text": tx_m}, 1000 * (time.perf_counter() - t0),
                             {"alpha": alpha, "text_score": score_kind(tx_m)})
+
+    def _use_attributes(self, flag: bool | None) -> bool:
+        """None = platform default (config `attribute_weight` > 0)."""
+        return (self.attr_weight > 0) if flag is None else bool(flag) and self.attr_weight > 0
 
     @cached_property
     def examples(self) -> pd.DataFrame:

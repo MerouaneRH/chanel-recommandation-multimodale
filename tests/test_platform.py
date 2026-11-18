@@ -126,10 +126,35 @@ def test_combined_alpha_one_equals_image_search(rec):
     row = int(rec.examples.index[0])
     img = load_rgb(rec.products.image_path[row])
     a = rec.search_image(img, k=10, exclude_rows=[row]).results.row.tolist()
-    b = rec.search_combined(img, "schwarz", alpha=1.0, k=10, exclude_rows=[row]).results.row.tolist()
+    b = rec.search_combined(img, "schwarz", alpha=1.0, k=10, exclude_rows=[row],
+                            attributes=False).results.row.tolist()
     assert a == b
     c = rec.search_combined(img, "schwarz", alpha=0.5, k=10, exclude_rows=[row])
     assert {"sim_image", "sim_text"} <= set(c.results.columns)
+
+
+@needs_artifacts
+def test_attribute_reranking_brings_requested_colour(rec):
+    from src.data.images import load_rgb
+    ex = rec.products.loc[rec.image_rows]
+    row = int(ex[ex.category2_code.eq("HANDBAGS") & ex.title_clean.str.contains("schwarz", na=False)].index[0])
+    img = load_rgb(rec.products.image_path[row])
+    pink = lambda out: int(out.results.title_clean.str.contains("rosa", na=False).sum())
+    off = rec.search_combined(img, "rose", alpha=0.8, exclude_rows=[row], attributes=False)
+    on = rec.search_combined(img, "rose", alpha=0.8, exclude_rows=[row], attributes=True)
+    assert pink(on) > pink(off)                       # French "rose" maps to German "rosa"
+    assert on.results.category1_code.eq("FASHION").mean() >= 0.8
+
+
+@needs_artifacts
+def test_image_search_can_include_products_without_photo(rec):
+    from src.data.images import load_rgb
+    row = int(rec.examples[rec.examples.category1_code.eq("JEWELRY")].index[0])
+    img = load_rgb(rec.products.image_path[row])
+    out = rec.search_image(img, k=10, exclude_rows=[row], include_no_image=True)
+    assert out.results.image_path.isna().any()        # jewelry without photo now reachable
+    assert out.results.category1_code.eq("JEWELRY").mean() >= 0.7
+    assert rec.search_image(img, k=10, exclude_rows=[row]).results.image_path.notna().all()
 
 
 @needs_artifacts

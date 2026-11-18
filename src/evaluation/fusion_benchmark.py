@@ -32,7 +32,7 @@ from src.config import ROOT, load_config
 from src.evaluation.retrieval import masked_similarities, retrieval_metrics
 from src.evaluation.text_benchmark import first_words, metrics_on, same_text_groups, text_meta
 from src.evaluation.visual_benchmark import LABELS, git_state, visual_meta
-from src.recommendation.engine import TEXT_FUSIONS, Recommender
+from src.recommendation.engine import Recommender
 from src.recommendation.fusion import fuse
 
 COMBOS = [("clip_vit_b32", "clip_text"), ("clip_vit_b32", "clip_text+fasttext"),
@@ -40,13 +40,8 @@ COMBOS = [("clip_vit_b32", "clip_text"), ("clip_vit_b32", "clip_text+fasttext"),
 
 
 def text_query_matrix(rec: Recommender, method: str, texts: list[str]) -> np.ndarray:
-    """(n_queries, 1428) text scores; fused methods standardise each part per query."""
-    if method in TEXT_FUSIONS:
-        a, b, w = TEXT_FUSIONS[method]
-        return fuse(text_query_matrix(rec, a, texts), text_query_matrix(rec, b, texts), w, "zscore")
-    enc = rec._text_encoder(method)
-    from src.evaluation.retrieval import cosine_matrix
-    return cosine_matrix(enc.encode(texts), rec.text_embeddings(method))
+    """(n_queries, 1428) text scores, as computed by the platform."""
+    return rec.text_scores_batch(texts, method)
 
 
 def run() -> dict:

@@ -38,6 +38,10 @@ from src.vision.deep import get_device, l2_normalize
 SPARSE = ("bow", "tfidf_word", "tfidf_char")
 DENSE = ("fasttext", "sbert_multilingual", "mbert_mean", "clip_text")
 ALL_TEXT_METHODS = SPARSE + DENSE
+# Added after Part 3 (improvement wave): CLIP's text tower distilled into a
+# multilingual model, in the same space as the CLIP ViT-B/32 image encoder.
+EXTRA_TEXT_METHODS = ("mclip_text",)
+SENTENCE_TRANSFORMERS = ("sbert_multilingual", "mclip_text")
 
 # Frequent German / French function words in the titles and URL names
 STOPWORDS = sorted({
@@ -134,7 +138,7 @@ class TransformerEncoder:
         if self._model is not None:
             return
         import torch  # noqa: F401
-        if self.name == "sbert_multilingual":
+        if self.name in SENTENCE_TRANSFORMERS:
             from sentence_transformers import SentenceTransformer
             self._model = SentenceTransformer(self.hf_id, device=str(self.device))
         elif self.name == "mbert_mean":
@@ -155,7 +159,7 @@ class TransformerEncoder:
         self._load()
         bs = load_config()["nlp"]["batch_size"]
         texts = [t if t.strip() else " " for t in texts]  # empty strings break some tokenizers
-        if self.name == "sbert_multilingual":
+        if self.name in SENTENCE_TRANSFORMERS:
             return l2_normalize(self._model.encode(texts, batch_size=bs, convert_to_numpy=True,
                                                    show_progress_bar=False))
         out = []
@@ -177,7 +181,7 @@ class TransformerEncoder:
     @property
     def dim(self) -> int:
         self._load()
-        if self.name == "sbert_multilingual":
+        if self.name in SENTENCE_TRANSFORMERS:
             return self._model.get_sentence_embedding_dimension()
         if self.name == "mbert_mean":
             return self._model.config.hidden_size
@@ -195,7 +199,7 @@ def build_encoder(name: str):
         return SparseEncoder(name)
     if name == "fasttext":
         return FastTextEncoder()
-    if name in DENSE:
+    if name in DENSE or name in EXTRA_TEXT_METHODS:
         return TransformerEncoder(name)
     raise ValueError(name)
 

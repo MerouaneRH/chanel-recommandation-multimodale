@@ -32,7 +32,7 @@ from scipy import sparse
 
 from src.config import ROOT, load_config, path
 from src.data.preprocess import dedup_corpus
-from src.nlp.encoders import ALL_TEXT_METHODS, SPARSE, build_encoder
+from src.nlp.encoders import ALL_TEXT_METHODS, EXTRA_TEXT_METHODS, SPARSE, build_encoder
 
 VERSION = {"fasttext": 1}
 
@@ -109,7 +109,8 @@ def extract(method: str, variant: str, texts: pd.Series, force: bool = False) ->
 def main() -> None:
     cfg = load_config()["nlp"]
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--methods", nargs="+", default=list(ALL_TEXT_METHODS), choices=ALL_TEXT_METHODS)
+    parser.add_argument("--methods", nargs="+", default=list(ALL_TEXT_METHODS),
+                        choices=ALL_TEXT_METHODS + EXTRA_TEXT_METHODS)
     parser.add_argument("--variants", nargs="+", default=cfg["variants"], choices=cfg["variants"])
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
