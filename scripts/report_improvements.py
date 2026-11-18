@@ -1,7 +1,7 @@
 """Section 6 of the PDF report: the improvement wave (numbers from improvements.json)."""
 from __future__ import annotations
 
-from report_common import C1, C2, CAP, I, bullets, fr, n, p, table, H1
+from report_common import C1, C2, CAP, I, H1, bullets, fr, n, p, pct, table
 
 
 def improvements_section() -> list:
@@ -81,6 +81,16 @@ def improvements_section() -> list:
                f"La recherche par image peut ainsi atteindre {n(cv['n_products_reachable']['after'])} produits au "
                f"lieu de {n(cv['n_products_reachable']['before'])} ; c'est une option de l'application, désactivée "
                "par défaut puisque ces résultats s'affichent sans photo."))
+    raw, calb = cv["full_gallery_raw"], cv["full_gallery_calibrated"]
+    s.append(p("<b>Deux défauts trouvés en testant l'application.</b> Une image virtuelle est une moyenne de "
+               "photos : elle ressemble à tout son voisinage plus qu'aucune vraie photo. Sur la galerie complète, "
+               f"les produits sans photo occupaient {pct(raw['share_without_photo_in_top_k'])} des places du top 10 "
+               f"pour {pct(cv['gallery_share_without_photo'])} de la galerie. Leurs scores sont maintenant ramenés "
+               "sur l'échelle des vraies photos par appariement de quantiles, appris sur les produits du train : "
+               f"{pct(calb['share_without_photo_in_top_k'])} des places, et une P@10 qui progresse "
+               f"({fr(raw[C2])} → {fr(calb[C2])} en sous-catégorie). Second défaut : quand un produit du catalogue "
+               "sert de requête, sa propre photo se retrouvait dans les images virtuelles de ses voisins ; elles "
+               "sont désormais reconstruites sans les produits exclus."))
     return s
 
 

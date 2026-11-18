@@ -303,7 +303,7 @@ def build_story() -> list:
         ["Qualité sémantique, similarité, robustesse, visualisation", "Notebook 3, § 4", "oui"],
         ["Plateforme Streamlit ou Dash, 3 modes, 10 résultats", "app/app.py, § 5", "oui"],
         ["Similarité cosinus, pondération, validation sur cas pratiques", "Notebook 4, § 5", "oui"],
-        ["Code source documenté, prototype fonctionnel", "README, tests", "oui (100 tests)"],
+        ["Code source documenté, prototype fonctionnel", "README, tests", "oui (103 tests)"],
         ["Entraînement d'un modèle from scratch (option)", "—", "non (option du sujet)"],
         ["Au-delà du sujet : vague d'amélioration", "§ 6, improvements.json", "oui"],
     ], [8.6, 3.8, 4.2]))
@@ -332,7 +332,7 @@ def build_story() -> list:
                "<i>src/evaluation</i>, <i>src/recommendation</i>) pilotés par un fichier <i>config.yaml</i> unique ; "
                "les graines aléatoires sont fixées. Les étapes (téléchargement, nettoyage, extraction, "
                "fine-tuning, benchmarks) sont des commandes décrites dans le README, chacune mettant ses sorties "
-               "en cache. Les quatre notebooks sont générés et exécutés par des scripts. 100 tests automatiques "
+               "en cache. Les quatre notebooks sont générés et exécutés par des scripts. 103 tests automatiques "
                "couvrent le nettoyage, chaque descripteur, les métriques, la fusion, le moteur de recommandation "
                "et un passage de l'application dans ses trois modes. Les métriques citées proviennent des commits "
                f"{V['git_sha'][:7]} (image), {T['git_sha'][:7]} (texte), {F['git_sha'][:7]} (fusion) et "
