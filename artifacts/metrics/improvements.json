@@ -1,0 +1,483 @@
+{
+  "git_sha": "72d3fdad7c4e44a21ea8a98f207b1c9013e69795",
+  "git_dirty": false,
+  "created": "2026-11-18T09:44:26+00:00",
+  "protocol": {
+    "k": 10,
+    "selection": "weights chosen on train queries; methods ranked by the pre-registered test score described in the module docstring",
+    "text_score": "mean P@10 of free queries (univers, sous-cat.), product queries (sous-cat.), 2-word queries (sous-cat.)",
+    "combined_score": "mean P@10 of category task (univers, sous-cat.) and colour task (de, fr)"
+  },
+  "text": {
+    "clip_text": {
+      "attr_weight": 0.0,
+      "category1_code": {
+        "products": 0.9366265060240964,
+        "truncated": 0.5997590361445783,
+        "free": 0.7285714285714285,
+        "free_by_lang": {
+          "de": 0.7615384615384615,
+          "fr": 0.6,
+          "en": 0.7875
+        }
+      },
+      "category2_code": {
+        "products": 0.724578313253012,
+        "truncated": 0.4219277108433735,
+        "free": 0.5107142857142857,
+        "free_by_lang": {
+          "de": 0.5615384615384615,
+          "fr": 0.34285714285714286,
+          "en": 0.575
+        }
+      },
+      "score": 0.596447934595525
+    },
+    "clip_text+attributs": {
+      "attr_weight": 4.0,
+      "category1_code": {
+        "products": 0.9366265060240964,
+        "truncated": 0.5997590361445783,
+        "free": 0.7642857142857142,
+        "free_by_lang": {
+          "de": 0.7923076923076923,
+          "fr": 0.6857142857142857,
+          "en": 0.7875
+        }
+      },
+      "category2_code": {
+        "products": 0.724578313253012,
+        "truncated": 0.4219277108433735,
+        "free": 0.525,
+        "free_by_lang": {
+          "de": 0.5769230769230769,
+          "fr": 0.37142857142857144,
+          "en": 0.575
+        }
+      },
+      "score": 0.608947934595525
+    },
+    "mclip_text": {
+      "attr_weight": 0.0,
+      "category1_code": {
+        "products": 0.8901204819277109,
+        "truncated": 0.4766265060240964,
+        "free": 0.6821428571428572,
+        "free_by_lang": {
+          "de": 0.6384615384615384,
+          "fr": 0.6714285714285714,
+          "en": 0.7625
+        }
+      },
+      "category2_code": {
+        "products": 0.6479518072289157,
+        "truncated": 0.27397590361445784,
+        "free": 0.40714285714285714,
+        "free_by_lang": {
+          "de": 0.3769230769230769,
+          "fr": 0.4142857142857143,
+          "en": 0.45
+        }
+      },
+      "score": 0.502803356282272
+    },
+    "mclip_text+attributs": {
+      "attr_weight": 4.0,
+      "category1_code": {
+        "products": 0.8901204819277109,
+        "truncated": 0.4766265060240964,
+        "free": 0.6892857142857143,
+        "free_by_lang": {
+          "de": 0.6538461538461539,
+          "fr": 0.7,
+          "en": 0.7375
+        }
+      },
+      "category2_code": {
+        "products": 0.6479518072289157,
+        "truncated": 0.27397590361445784,
+        "free": 0.4107142857142857,
+        "free_by_lang": {
+          "de": 0.3923076923076923,
+          "fr": 0.44285714285714284,
+          "en": 0.4125
+        }
+      },
+      "score": 0.5054819277108434
+    },
+    "sbert_multilingual": {
+      "attr_weight": 0.0,
+      "category1_code": {
+        "products": 0.9279518072289157,
+        "truncated": 0.740722891566265,
+        "free": 0.7178571428571429,
+        "free_by_lang": {
+          "de": 0.7461538461538462,
+          "fr": 0.6285714285714286,
+          "en": 0.75
+        }
+      },
+      "category2_code": {
+        "products": 0.6804819277108434,
+        "truncated": 0.4891566265060241,
+        "free": 0.44285714285714284,
+        "free_by_lang": {
+          "de": 0.5230769230769231,
+          "fr": 0.38571428571428573,
+          "en": 0.3625
+        }
+      },
+      "score": 0.5825882099827883
+    },
+    "sbert_multilingual+attributs": {
+      "attr_weight": 4.0,
+      "category1_code": {
+        "products": 0.9279518072289157,
+        "truncated": 0.740722891566265,
+        "free": 0.7214285714285714,
+        "free_by_lang": {
+          "de": 0.7461538461538462,
+          "fr": 0.6285714285714286,
+          "en": 0.7625
+        }
+      },
+      "category2_code": {
+        "products": 0.6804819277108434,
+        "truncated": 0.4891566265060241,
+        "free": 0.45,
+        "free_by_lang": {
+          "de": 0.5384615384615384,
+          "fr": 0.38571428571428573,
+          "en": 0.3625
+        }
+      },
+      "score": 0.5852667814113597
+    },
+    "fasttext": {
+      "attr_weight": 0.0,
+      "category1_code": {
+        "products": 0.9780722891566265,
+        "truncated": 0.943855421686747,
+        "free": 0.5285714285714286,
+        "free_by_lang": {
+          "de": 0.8153846153846154,
+          "fr": 0.4142857142857143,
+          "en": 0.1625
+        }
+      },
+      "category2_code": {
+        "products": 0.7159036144578313,
+        "truncated": 0.6872289156626507,
+        "free": 0.3535714285714286,
+        "free_by_lang": {
+          "de": 0.6076923076923076,
+          "fr": 0.21428571428571427,
+          "en": 0.0625
+        }
+      },
+      "score": 0.5713188468158348
+    },
+    "fasttext+attributs": {
+      "attr_weight": 4.0,
+      "category1_code": {
+        "products": 0.9780722891566265,
+        "truncated": 0.943855421686747,
+        "free": 0.5571428571428572,
+        "free_by_lang": {
+          "de": 0.8076923076923077,
+          "fr": 0.4142857142857143,
+          "en": 0.275
+        }
+      },
+      "category2_code": {
+        "products": 0.7159036144578313,
+        "truncated": 0.6872289156626507,
+        "free": 0.35,
+        "free_by_lang": {
+          "de": 0.6,
+          "fr": 0.21428571428571427,
+          "en": 0.0625
+        }
+      },
+      "score": 0.5775688468158348
+    },
+    "clip_text+fasttext": {
+      "attr_weight": 0.0,
+      "category1_code": {
+        "products": 0.9821686746987952,
+        "truncated": 0.9055421686746988,
+        "free": 0.6535714285714286,
+        "free_by_lang": {
+          "de": 0.8538461538461538,
+          "fr": 0.34285714285714286,
+          "en": 0.6
+        }
+      },
+      "category2_code": {
+        "products": 0.7578313253012048,
+        "truncated": 0.6508433734939759,
+        "free": 0.48214285714285715,
+        "free_by_lang": {
+          "de": 0.6538461538461539,
+          "fr": 0.22857142857142856,
+          "en": 0.425
+        }
+      },
+      "score": 0.6360972461273666
+    },
+    "clip_text+fasttext+attributs": {
+      "attr_weight": 4.0,
+      "category1_code": {
+        "products": 0.9821686746987952,
+        "truncated": 0.9055421686746988,
+        "free": 0.6535714285714286,
+        "free_by_lang": {
+          "de": 0.823076923076923,
+          "fr": 0.37142857142857144,
+          "en": 0.625
+        }
+      },
+      "category2_code": {
+        "products": 0.7578313253012048,
+        "truncated": 0.6508433734939759,
+        "free": 0.48214285714285715,
+        "free_by_lang": {
+          "de": 0.6384615384615384,
+          "fr": 0.22857142857142856,
+          "en": 0.45
+        }
+      },
+      "score": 0.6360972461273666
+    },
+    "hybrid_rrf3": {
+      "attr_weight": 0.0,
+      "category1_code": {
+        "products": 0.98,
+        "truncated": 0.9106024096385542,
+        "free": 0.6428571428571429,
+        "free_by_lang": {
+          "de": 0.8615384615384616,
+          "fr": 0.45714285714285713,
+          "en": 0.45
+        }
+      },
+      "category2_code": {
+        "products": 0.747710843373494,
+        "truncated": 0.6807228915662651,
+        "free": 0.45357142857142857,
+        "free_by_lang": {
+          "de": 0.676923076923077,
+          "fr": 0.24285714285714285,
+          "en": 0.275
+        }
+      },
+      "score": 0.6312155765920826
+    },
+    "hybrid_rrf3+attributs": {
+      "attr_weight": 4.0,
+      "category1_code": {
+        "products": 0.98,
+        "truncated": 0.9106024096385542,
+        "free": 0.6821428571428572,
+        "free_by_lang": {
+          "de": 0.8153846153846154,
+          "fr": 0.6285714285714286,
+          "en": 0.5125
+        }
+      },
+      "category2_code": {
+        "products": 0.747710843373494,
+        "truncated": 0.6807228915662651,
+        "free": 0.44642857142857145,
+        "free_by_lang": {
+          "de": 0.6307692307692307,
+          "fr": 0.2571428571428571,
+          "en": 0.3125
+        }
+      },
+      "score": 0.639251290877797
+    },
+    "hybrid_rrf4": {
+      "attr_weight": 0.0,
+      "category1_code": {
+        "products": 0.9814457831325302,
+        "truncated": 0.8708433734939759,
+        "free": 0.7285714285714285,
+        "free_by_lang": {
+          "de": 0.8307692307692308,
+          "fr": 0.6,
+          "en": 0.675
+        }
+      },
+      "category2_code": {
+        "products": 0.7489156626506024,
+        "truncated": 0.6349397590361445,
+        "free": 0.5285714285714286,
+        "free_by_lang": {
+          "de": 0.6538461538461539,
+          "fr": 0.38571428571428573,
+          "en": 0.45
+        }
+      },
+      "score": 0.6602495697074009
+    },
+    "hybrid_rrf4+attributs": {
+      "attr_weight": 4.0,
+      "category1_code": {
+        "products": 0.9814457831325302,
+        "truncated": 0.8708433734939759,
+        "free": 0.7714285714285715,
+        "free_by_lang": {
+          "de": 0.8153846153846154,
+          "fr": 0.7428571428571429,
+          "en": 0.725
+        }
+      },
+      "category2_code": {
+        "products": 0.7489156626506024,
+        "truncated": 0.6349397590361445,
+        "free": 0.525,
+        "free_by_lang": {
+          "de": 0.6384615384615384,
+          "fr": 0.38571428571428573,
+          "en": 0.4625
+        }
+      },
+      "score": 0.6700709982788295
+    }
+  },
+  "combined": {
+    "clip_vit_b32 + clip_text+fasttext": {
+      "alpha": 0.6,
+      "attr_weight": 0.0,
+      "test": {
+        "category": {
+          "category1_code": 0.9579207920792079,
+          "category2_code": 0.7198019801980198
+        },
+        "attribute": {
+          "de": 0.1950354609929078,
+          "fr": 0.13191489361702127
+        }
+      },
+      "score": 0.5011682817217892,
+      "train_score": 0.4870755269320843
+    },
+    "clip_vit_b32 + clip_text+fasttext + attributs": {
+      "alpha": 0.7,
+      "attr_weight": 4.0,
+      "test": {
+        "category": {
+          "category1_code": 0.950990099009901,
+          "category2_code": 0.7242574257425742
+        },
+        "attribute": {
+          "de": 0.4078014184397163,
+          "fr": 0.3659574468085106
+        }
+      },
+      "score": 0.6122515975001755,
+      "train_score": 0.5928002211813687
+    },
+    "clip_vit_b32 + hybrid_rrf3": {
+      "alpha": 0.7,
+      "attr_weight": 0.0,
+      "test": {
+        "category": {
+          "category1_code": 0.9594059405940594,
+          "category2_code": 0.7232673267326732
+        },
+        "attribute": {
+          "de": 0.33687943262411346,
+          "fr": 0.17659574468085107
+        }
+      },
+      "score": 0.5490371111579243,
+      "train_score": 0.5332048529794432
+    },
+    "clip_vit_b32 + hybrid_rrf3 + attributs": {
+      "alpha": 0.8,
+      "attr_weight": 4.0,
+      "test": {
+        "category": {
+          "category1_code": 0.9608910891089109,
+          "category2_code": 0.7277227722772277
+        },
+        "attribute": {
+          "de": 0.46382978723404256,
+          "fr": 0.3943262411347518
+        }
+      },
+      "score": 0.6366924724387332,
+      "train_score": 0.61615925058548
+    },
+    "clip_vit_b32 + hybrid_rrf4": {
+      "alpha": 0.7,
+      "attr_weight": 0.0,
+      "test": {
+        "category": {
+          "category1_code": 0.9584158415841584,
+          "category2_code": 0.7153465346534653
+        },
+        "attribute": {
+          "de": 0.3191489361702128,
+          "fr": 0.17375886524822695
+        }
+      },
+      "score": 0.5416675444140159,
+      "train_score": 0.525904241478012
+    },
+    "clip_vit_b32 + hybrid_rrf4 + attributs": {
+      "alpha": 0.8,
+      "attr_weight": 4.0,
+      "test": {
+        "category": {
+          "category1_code": 0.9584158415841584,
+          "category2_code": 0.7212871287128713
+        },
+        "attribute": {
+          "de": 0.4553191489361702,
+          "fr": 0.39078014184397164
+        }
+      },
+      "score": 0.6314505652692929,
+      "train_score": 0.6130936117616446
+    },
+    "_attribute_queries": {
+      "n_train": 366,
+      "n_test": 141,
+      "colours": {
+        "weiß": 72,
+        "beige": 69,
+        "rosa": 57,
+        "gold": 52,
+        "schwarz": 49,
+        "silber": 46,
+        "rot": 40,
+        "grau": 35,
+        "blau": 35,
+        "braun": 33,
+        "grün": 19
+      }
+    }
+  },
+  "coverage": {
+    "real": {
+      "category1_code": 0.9158415841584159,
+      "category2_code": 0.6886138613861386
+    },
+    "virtual_for_test_items": {
+      "category1_code": 0.939108910891089,
+      "category2_code": 0.6589108910891089
+    },
+    "virtual_vs_real_cos": 0.9047975540161133,
+    "n_products_reachable": {
+      "before": 904,
+      "after": 1428
+    }
+  },
+  "best": {
+    "text": "hybrid_rrf4+attributs",
+    "combined": "clip_vit_b32 + hybrid_rrf3 + attributs"
+  }
+}

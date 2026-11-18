@@ -147,6 +147,13 @@ def test_attribute_reranking_brings_requested_colour(rec):
 
 
 @needs_artifacts
+def test_text_score_kind_reflects_reranking(rec):
+    assert rec.search_text("black handbag", method="hybrid_rrf4", attributes=True).extra["text_score"] == "reranked"
+    assert rec.search_text("black handbag", method="hybrid_rrf4", attributes=False).extra["text_score"] == "rrf"
+    assert rec.search_text("handbag", method="clip_text", attributes=False).extra["text_score"] == "cosinus"
+
+
+@needs_artifacts
 def test_image_search_can_include_products_without_photo(rec):
     from src.data.images import load_rgb
     row = int(rec.examples[rec.examples.category1_code.eq("JEWELRY")].index[0])

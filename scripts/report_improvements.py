@@ -13,7 +13,8 @@ def improvements_section() -> list:
     s += bullets([
         "<b>CLIP texte multilingue</b> : un encodeur texte distillé de CLIP en 50 langues, dans le même espace "
         "que CLIP image (Reimers et Gurevych, 2020).",
-        "<b>Fusion par rang (RRF)</b> de plusieurs encodeurs texte : chaque encodeur ajoute 1 / (60 + rang). "
+        "<b>Fusion par rang (RRF)</b> de plusieurs encodeurs texte (Cormack et al., 2009) : chaque encodeur "
+        "ajoute 1 / (60 + rang). "
         "Chaque méthode gagnait sur un cas différent (TF-IDF caractères : attributs allemands ; FastText : "
         "requêtes courtes ; CLIP : requêtes libres) ; la fusion par rang évite d'aligner leurs échelles.",
         "<b>Reclassement par attributs</b> : les mots de couleur et de matière de la requête (allemand, français, "
@@ -41,13 +42,16 @@ def improvements_section() -> list:
                "est la méthode retenue.", CAP))
     b, base = T_[I["best"]["text"]], T_["clip_text"]
     lang = b[C1]["free_by_lang"]
+    blang = base[C1]["free_by_lang"]
     s.append(p(f"Le CLIP multilingue seul déçoit (score {fr(T_['mclip_text']['score'])}) : meilleur en français, "
                "moins bon en allemand et en anglais. Mais combiné aux autres par la fusion par rang, il apporte "
                f"la meilleure méthode : de {fr(base['score'])} à {fr(b['score'])}, avec un gain marqué sur les "
-               f"requêtes de deux mots ({fr(base[C2]['truncated'])} → {fr(b[C2]['truncated'])}) et sans perte sur "
-               f"les requêtes libres ({fr(base[C1]['free'])} → {fr(b[C1]['free'])} en univers ; "
-               f"{fr(lang['de']['precision@k'], 2)} en allemand, {fr(lang['fr']['precision@k'], 2)} en français, "
-               f"{fr(lang['en']['precision@k'], 2)} en anglais)."))
+               f"requêtes de deux mots ({fr(base[C2]['truncated'])} → {fr(b[C2]['truncated'])}). Sur les requêtes "
+               f"libres, la P@10 progresse dans l'ensemble ({fr(base[C1]['free'])} → {fr(b[C1]['free'])} en univers), "
+               f"nettement en allemand ({fr(blang['de'], 2)} → {fr(lang['de'], 2)}) et en français "
+               f"({fr(blang['fr'], 2)} → {fr(lang['fr'], 2)}), mais recule en anglais "
+               f"({fr(blang['en'], 2)} → {fr(lang['en'], 2)}) : CLIP seul y restait meilleur, et la fusion lui "
+               "adjoint des méthodes au vocabulaire allemand."))
     C_ = I["combined"]
     names = [k for k in C_ if not k.startswith("_")]
     rows = [["Recherche combinée (CLIP image + …)", "α", "Univers", "Sous-cat.", "Couleur (de)", "Couleur (fr)", "Score"]]

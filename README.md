@@ -22,7 +22,7 @@ d'un split de test jamais utilisé pour entraîner ou régler. Les chiffres vien
 | 4. Plateforme | recherche combinée CLIP image + (CLIP texte + FastText), α = 0,7 choisi sur train : P@10 0,951 univers, au-dessus de l'image seule (0,915) et du texte seul (0,937) | `notebooks/04_platform_validation.ipynb` |
 | 5. Améliorations | fusion par rang de 4 encodeurs texte + reclassement par couleur et matière : meilleure recherche par texte et recherche combinée nettement meilleure quand on demande une couleur ; produits sans photo accessibles en option | `artifacts/metrics/improvements.json`, rapport § 6 |
 
-Un rapport de synthèse de 10 pages, en PDF, reprend ces résultats :
+Un rapport de synthèse de 11 pages, en PDF, reprend ces résultats :
 [`reports/rapport_projet_chanel.pdf`](reports/rapport_projet_chanel.pdf). Il est généré par
 `python scripts/build_report.py`, qui lit tous ses chiffres dans les fichiers de métriques.
 
@@ -138,6 +138,8 @@ les reconstruisent.
   les rend accessibles en recherche par image, par un détour textuel ; le mode combiné reste limité
   aux 904 produits avec photo.
 - Le français reste le point faible de la recherche par texte : la fusion par rang l'améliore, mais
-  le catalogue ne contient aucun mot français pour certains produits (« sac à main »).
+  le catalogue ne contient aucun mot français pour certains produits (« sac à main »). Sur les
+  requêtes libres en anglais, la fusion fait moins bien que CLIP texte seul (0,72 contre 0,79) ;
+  CLIP texte reste sélectionnable.
 - Le poids du reclassement par attributs (4) est au bord de la grille testée ; une valeur plus forte
   n'a pas été essayée.

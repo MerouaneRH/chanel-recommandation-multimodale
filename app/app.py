@@ -143,6 +143,8 @@ def show_results(res: pd.DataFrame, mode: str, text_score: str = "cosinus") -> N
                     txt = {"cosinus": f"texte {r.sim_text:.2f}", "rrf": f"texte RRF {r.sim_text:.3f}"}.get(
                         text_score, f"texte (z) {r.sim_text:+.2f}")
                     score = f"image {r.sim_image:.2f} · {txt}"
+                elif mode == "text" and text_score == "reranked":
+                    score = f"score reclassé {r.score:+.2f}"
                 elif mode == "text" and text_score == "rrf":
                     score = f"score RRF {r.score:.2f}"
                 elif mode == "text" and text_score != "cosinus":

@@ -236,12 +236,14 @@ class Recommender:
         method = method or self.text_method
         rows = np.arange(len(self.products))
         s = self._exclude(self.text_scores(text, method), rows, exclude_rows)
+        kind = score_kind(method)
         if self._use_attributes(attributes):
             s = rerank_with_attributes(s, attribute_match(text, self.attribute_texts), self.attr_weight)
+            kind = "reranked"
         top = top_k(s[None, :], k or self.k)[0]
         res = self._results(rows[top], {"score": s[top]})
         return SearchResult(res, "text", {"text": method}, 1000 * (time.perf_counter() - t0),
-                            {"text_score": score_kind(method)})
+                            {"text_score": kind})
 
     def search_combined(self, image: Image.Image, text: str, alpha: float = 0.5,
                         k: int | None = None, image_method: str | None = None,

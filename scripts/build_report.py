@@ -88,9 +88,7 @@ def build_story() -> list:
                "uniques) : les textes répétés sont retirés du corpus d'entraînement des modèles textuels, pas du "
                "catalogue. Le code article de l'URL se retrouve dans le nom du fichier image pour 1 377 produits, "
                "et la rubrique du site correspond à <i>category1_code</i> pour 1 424 d'entre eux."))
-    s.append(figure("image_availability.png", 10, "Figure 1 — Part des produits dont l'image est encore "
-                    "téléchargeable, par univers."))
-    s.append(figure("shared_photos.png", 15.5, "Figure 2 — Une même photo de silhouette sert à plusieurs vêtements "
+    s.append(figure("shared_photos.png", 15.5, "Figure 1 — Une même photo de silhouette sert à plusieurs vêtements "
                     "(noms tirés de l'URL) : la recherche par image ne peut pas les distinguer."))
     s.append(p("<b>Décisions.</b> D1 : évaluer avec les deux étiquettes, <i>category1_code</i> (lecture principale) "
                "et <i>category2_code</i>. D2 : comparer le titre seul et le texte enrichi (nom de l'URL + titre). "
@@ -148,9 +146,9 @@ def build_story() -> list:
                "requêtes qui ont un quasi-doublon dans la galerie (P@10 stricte "
                f"{fr(vp('resnet50', C2, 'strict_precision@k'))} → {fr(vp('resnet50_ft', C2, 'strict_precision@k'))}) : "
                "il ne vient pas des coloris vus à l'entraînement."))
-    s.append(figure("vis_p10_cat2.png", 11.5, "Figure 3 — Precision@10 par descripteur visuel, pertinence = même "
+    s.append(figure("vis_p10_cat2.png", 11.5, "Figure 2 — Precision@10 par descripteur visuel, pertinence = même "
                     "sous-catégorie ; trait gris = hasard."))
-    s.append(figure("vis_finetune_curves.png", 15.5, "Figure 4 — Fine-tuning du ResNet50 : perte et exactitude "
+    s.append(figure("vis_finetune_curves.png", 15.5, "Figure 3 — Fine-tuning du ResNet50 : perte et exactitude "
                     "par époque (le nombre d'époques est fixé à l'avance, pas choisi sur le test)."))
     s.append(p("<b>Cohérence intra-classe et séparation inter-classe.</b> Les similarités absolues ne se comparent "
                f"pas d'une méthode à l'autre : CLIP a des cosinus élevés partout (intra {fr(VM['clip_vit_b32'][C1]['intra_cos'])}, "
@@ -159,15 +157,15 @@ def build_story() -> list:
                "silhouette positive ; couleur, LBP et Gabor mélangent les classes. Par univers, les lunettes sont "
                "la catégorie la plus cohérente pour les modèles profonds (photos produit homogènes, nombreux "
                "coloris d'un même modèle) et la mode la moins cohérente (photos de défilé, objets très variés)."))
-    s.append(figure("vis_tsne_all.png", 16.5, "Figure 5 — Projection t-SNE des descripteurs visuels (images de "
+    s.append(figure("vis_tsne_all.png", 16.5, "Figure 4 — Projection t-SNE des descripteurs visuels (images de "
                     "test), couleur = univers. Les modèles profonds forment des groupes nets ; couleur et texture "
                     "mélangent les univers."))
     s.append(p("<b>Étude de cas.</b> Le sujet demande de comparer des exemples représentatifs : un sac, un parfum, un "
-               "cosmétique. Pour le sac (figure 6), les modèles profonds renvoient des sacs ; l'histogramme de "
+               "cosmétique. Pour le sac (figure 5), les modèles profonds renvoient des sacs ; l'histogramme de "
                "couleur renvoie des chaussures noires et HOG une botte et un foulard. Les cas parfum et "
                "cosmétique, avec les distances entre les trois produits pour chaque méthode, sont dans le "
                "notebook 2."))
-    s.append(figure("report_case_bag.png", 15.5, "Figure 6 — Étude de cas « sac » : requête de test puis ses cinq "
+    s.append(figure("report_case_bag.png", 15.5, "Figure 5 — Étude de cas « sac » : requête de test puis ses cinq "
                     "plus proches voisins, pour quatre descripteurs."))
     s.append(p("<b>Choix pour la plateforme.</b> CLIP ViT-B/32 est le descripteur image par défaut : à "
                f"{fr(vp('resnet50_ft') - vp('clip_vit_b32'))} du ResNet50 fine-tuné en univers, sans entraînement, "
@@ -220,16 +218,14 @@ def build_story() -> list:
     s.append(table(rows, [3.4, 1.6, 2.6, 1.6, 1.8, 2.8]))
     s.append(p(f"Tableau 3 — Robustesse, titre seul, P@10 en sous-catégorie ({T['protocol']['n_short_queries']} "
                f"requêtes courtes, {T['protocol']['n_ambiguous_queries']} ambiguës).", CAP))
-    s.append(figure("txt_handmade_cat1.png", 11, "Figure 8 — Requêtes libres (allemand, français, anglais) : P@10 "
+    s.append(figure("txt_handmade_cat1.png", 11, "Figure 6 — Requêtes libres (allemand, français, anglais) : P@10 "
                     "par rapport à l'univers attendu, texte enrichi."))
-    s.append(figure("txt_tsne_all.png", 15, "Figure 9 — Projection t-SNE des descripteurs textuels (produits de "
+    s.append(figure("txt_tsne_all.png", 15, "Figure 7 — Projection t-SNE des descripteurs textuels (produits de "
                     "test, texte enrichi), couleur = univers."))
     s.append(p("<b>Choix pour la plateforme.</b> La galerie est indexée sur le texte enrichi et les requêtes sont "
                "encodées par CLIP texte : meilleur sur l'ensemble des requêtes libres et en sous-catégorie, jamais "
                "loin du meilleur dans chaque langue, et aligné sur CLIP image pour la recherche combinée. SBERT, "
                "FastText et TF-IDF restent sélectionnables."))
-    s.append(figure("txt_variant_cat2.png", 11, "Figure 10 — P@10 en sous-catégorie, titre seul (orange) et texte "
-                    "enrichi (bleu)."))
 
     # ---------------------------------------------------------------- 5. platform
     s.append(p("5. Plateforme de recommandation", H1))
@@ -271,9 +267,9 @@ def build_story() -> list:
                f"({fr(TF['clip_text+fasttext'][C1]['handmade_by_lang']['de'], 2)}) mais perd en français "
                f"({fr(TF['clip_text+fasttext'][C1]['handmade_by_lang']['fr'], 2)} contre "
                f"{fr(TF['clip_text'][C1]['handmade_by_lang']['fr'], 2)} pour CLIP seul)."))
-    s.append(figure("plat_alpha_title.png", 16, "Figure 11 — P@10 de test selon α ; le point marque l'α choisi sur "
+    s.append(figure("plat_alpha_title.png", 16, "Figure 8 — P@10 de test selon α ; le point marque l'α choisi sur "
                     "les requêtes d'entraînement."))
-    s.append(figure("app_text_search.jpg", 15.5, "Figure 12 — L'application, recherche par texte « red lipstick » "
+    s.append(figure("app_text_search.jpg", 15.5, "Figure 9 — L'application, recherche par texte « red lipstick » "
                     "(capture dans Chrome)."))
     s.append(p("<b>Validation sur des cas pratiques.</b>", H2))
     s += bullets([
@@ -287,7 +283,7 @@ def build_story() -> list:
         "correspondance exacte des mots fonctionne mieux. Ce cas a motivé la vague d'amélioration (section 6).",
         "Temps de réponse, modèles chargés : environ 20 ms par image, 10 ms par texte (CLIP), 30 ms en combiné.",
     ])
-    s.append(figure("plat_case_combined_rosa.png", 15.5, "Figure 13 — Recherche combinée : sac noir + « rosa », "
+    s.append(figure("plat_case_combined_rosa.png", 15.5, "Figure 10 — Recherche combinée : sac noir + « rosa », "
                     "α = 0,7, descripteur texte TF-IDF caractères."))
 
     # ---------------------------------------------------------------- 6. improvements
@@ -309,6 +305,7 @@ def build_story() -> list:
         ["Similarité cosinus, pondération, validation sur cas pratiques", "Notebook 4, § 5", "oui"],
         ["Code source documenté, prototype fonctionnel", "README, tests", "oui (100 tests)"],
         ["Entraînement d'un modèle from scratch (option)", "—", "non (option du sujet)"],
+        ["Au-delà du sujet : vague d'amélioration", "§ 6, improvements.json", "oui"],
     ], [8.6, 3.8, 4.2]))
     s.append(p("Tableau 8 — Correspondance entre les exigences du sujet et le travail rendu.", CAP))
     s.append(p("8. Limites et perspectives", H1))
@@ -344,6 +341,7 @@ def build_story() -> list:
     s.append(p("Références", H1))
     refs = [
         "Bojanowski, P., Grave, E., Joulin, A., Mikolov, T. (2017). Enriching Word Vectors with Subword Information. <i>TACL</i>, 5.",
+        "Cormack, G. V., Clarke, C. L. A., Büttcher, S. (2009). Reciprocal Rank Fusion outperforms Condorcet and Individual Rank Learning Methods. <i>SIGIR</i>.",
         "Dalal, N., Triggs, B. (2005). Histograms of Oriented Gradients for Human Detection. <i>CVPR</i>.",
         "Devlin, J., Chang, M.-W., Lee, K., Toutanova, K. (2019). BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding. <i>NAACL</i>.",
         "He, K., Zhang, X., Ren, S., Sun, J. (2016). Deep Residual Learning for Image Recognition. <i>CVPR</i>.",
@@ -366,7 +364,11 @@ def keep_captions(story: list) -> list:
         item = story[i]
         nxt = story[i + 1] if i + 1 < len(story) else None
         if isinstance(item, Table) and isinstance(nxt, Paragraph) and nxt.style is CAP:
-            out.append(KeepTogether([item, nxt]))
+            block = [item, nxt]
+            # a section heading right before the table stays on the same page
+            if out and isinstance(out[-1], Paragraph) and out[-1].style in (H1, H2):
+                block.insert(0, out.pop())
+            out.append(KeepTogether(block))
             i += 2
         else:
             out.append(item)

@@ -70,8 +70,10 @@ BODY = ParagraphStyle("body", fontName="Arial", fontSize=10.2, leading=14.6, tex
                       alignment=TA_JUSTIFY, spaceAfter=5)
 SMALL = ParagraphStyle("small", parent=BODY, fontSize=8.2, leading=10.6, textColor=INK2, alignment=0)
 CAP = ParagraphStyle("cap", parent=SMALL, fontName="Arial-Italic", alignment=TA_CENTER, spaceBefore=2, spaceAfter=9)
-H1 = ParagraphStyle("h1", fontName="Arial-Bold", fontSize=13.5, leading=17, textColor=INK, spaceBefore=12, spaceAfter=6)
-H2 = ParagraphStyle("h2", fontName="Arial-Bold", fontSize=10.6, leading=14, textColor=INK2, spaceBefore=8, spaceAfter=3)
+H1 = ParagraphStyle("h1", fontName="Arial-Bold", fontSize=13.5, leading=17, textColor=INK, spaceBefore=12, spaceAfter=6,
+                    keepWithNext=1)
+H2 = ParagraphStyle("h2", fontName="Arial-Bold", fontSize=10.6, leading=14, textColor=INK2, spaceBefore=8, spaceAfter=3,
+                    keepWithNext=1)
 TITLE = ParagraphStyle("title", fontName="Arial-Bold", fontSize=20, leading=24, textColor=INK, alignment=TA_CENTER)
 SUB = ParagraphStyle("sub", fontName="Arial", fontSize=11, leading=15, textColor=INK2, alignment=TA_CENTER)
 BUL = ParagraphStyle("bul", parent=BODY, leftIndent=12, bulletIndent=2, spaceAfter=2.5)
