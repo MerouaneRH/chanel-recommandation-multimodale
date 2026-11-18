@@ -147,6 +147,18 @@ def test_attribute_reranking_brings_requested_colour(rec):
 
 
 @needs_artifacts
+def test_excluded_query_photo_does_not_leak_into_virtual_images(rec):
+    from src.data.images import load_rgb
+    row = int(rec.examples[rec.examples.category1_code.eq("JEWELRY")].index[0])
+    img = load_rgb(rec.products.image_path[row])
+    out = rec.search_image(img, k=10, exclude_rows=[row], include_no_image=True).results
+    # before the fix, 10/10 results were products without photo whose virtual image
+    # contained the query's own photo, all with near-identical scores
+    assert out.score.round(3).nunique() >= 3
+    assert out.image_path.notna().any()
+
+
+@needs_artifacts
 def test_text_score_kind_reflects_reranking(rec):
     assert rec.search_text("black handbag", method="hybrid_rrf4", attributes=True).extra["text_score"] == "reranked"
     assert rec.search_text("black handbag", method="hybrid_rrf4", attributes=False).extra["text_score"] == "rrf"
@@ -162,6 +174,17 @@ def test_image_search_can_include_products_without_photo(rec):
     assert out.results.image_path.isna().any()        # jewelry without photo now reachable
     assert out.results.category1_code.eq("JEWELRY").mean() >= 0.7
     assert rec.search_image(img, k=10, exclude_rows=[row]).results.image_path.notna().all()
+    # Products without photo must not crowd out real photos (bug seen in Chrome before the
+    # calibration): for categories that mostly have photos, photos still make most results.
+    photos = same = total = 0
+    for cat in ("HANDBAGS", "SUNGLASSES"):
+        for r in rec.examples[rec.examples.category2_code.eq(cat)].index[:3]:
+            res = rec.search_image(load_rgb(rec.products.image_path[r]), k=10, exclude_rows=[r],
+                                   include_no_image=True).results
+            photos += int(res.image_path.notna().sum())
+            same += int(res.category2_code.eq(cat).sum())
+            total += len(res)
+    assert photos / total >= 0.5 and same / total >= 0.8
 
 
 @needs_artifacts

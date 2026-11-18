@@ -159,3 +159,26 @@ def virtual_image_embeddings(text_emb, image_emb: np.ndarray, image_rows: np.nda
     nn = np.argsort(-sim, axis=1)[:, :k]
     out = np.stack([image_emb[[pos[pool[j]] for j in row]].mean(0) for row in nn])
     return l2_normalize(out)
+
+
+def fit_virtual_calibration(text_emb, image_emb: np.ndarray, image_rows: np.ndarray,
+                            train_rows: np.ndarray, k: int = 5, n_quantiles: int = 201) -> tuple:
+    """Quantile mapping from 'query vs virtual image' scores to 'query vs real
+    image' scores. A virtual embedding is an average of k photos, so it sits
+    closer to everything in its neighbourhood than any single photo: raw scores
+    would push products without a photo to the top. Fitted on train products
+    only: each one gets a virtual embedding built from the other train photos,
+    and both score distributions are compared on the same query/item pairs."""
+    sel = np.isin(image_rows, train_rows)
+    virt = virtual_image_embeddings(text_emb, image_emb, image_rows, image_rows[sel], k=k, allowed_rows=train_rows)
+    q = image_emb[sel]
+    real, virtual = q @ image_emb[sel].T, q @ virt.T
+    off = ~np.eye(len(q), dtype=bool)
+    qs = np.linspace(0, 1, n_quantiles)
+    return np.quantile(virtual[off], qs), np.quantile(real[off], qs)
+
+
+def calibrate_virtual(scores: np.ndarray, calibration: tuple) -> np.ndarray:
+    """Map raw virtual-image scores onto the real-image score scale (monotonic)."""
+    q_virtual, q_real = calibration
+    return np.interp(scores, q_virtual, q_real)

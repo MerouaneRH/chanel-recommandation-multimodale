@@ -19,6 +19,8 @@ B. Combined search, two tasks on test image products:
 
 C. Image coverage: test image products are hidden behind "virtual" embeddings
    built from train images only (text k-NN); P@10 with virtual vs real gallery.
+   Then the full 1 428-product gallery as in the app: share of products without
+   photo in the top 10 and P@10, with raw and with calibrated virtual scores.
 
 Usage:
     python -m src.evaluation.improvements_benchmark
@@ -38,8 +40,8 @@ from src.evaluation.visual_benchmark import LABELS, git_state, visual_meta
 from src.nlp.extract import load_text_embeddings
 from src.recommendation.engine import Recommender
 from src.recommendation.fusion import fuse
-from src.recommendation.hybrid import (LEXICON, attribute_match, product_has, rerank_with_attributes,
-                                       virtual_image_embeddings)
+from src.recommendation.hybrid import (LEXICON, attribute_match, calibrate_virtual, fit_virtual_calibration,
+                                       product_has, rerank_with_attributes, virtual_image_embeddings)
 
 TEXT_CANDIDATES = ["clip_text", "mclip_text", "sbert_multilingual", "fasttext", "clip_text+fasttext",
                    "hybrid_rrf3", "hybrid_rrf4"]
@@ -194,6 +196,21 @@ def coverage(rec: Recommender, k: int) -> dict:
         res[name] = {lab: retrieval_metrics(S, vmeta[lab].to_numpy(), q, k)["precision@k"] for lab in LABELS}
     # how well does a hidden item's virtual embedding stand in for its real one?
     res["virtual_vs_real_cos"] = float(np.mean(np.sum(virt[test] * img[test], axis=1)))
+    # Full gallery as in the app (904 photos + 524 virtual), test queries.
+    # Raw virtual scores vs scores calibrated on train products (quantile mapping).
+    missing = rec.missing_rows
+    # built from train photos only: a test query's own photo must not hide inside them
+    virt_all = virtual_image_embeddings(text, img, rows, missing, k=5, allowed_rows=rows[~test])
+    cal = fit_virtual_calibration(text, img, rows, rows[~test], k=5)
+    qi = np.flatnonzero(q)
+    labs = {lab: np.concatenate([vmeta[lab].to_numpy(), rec.products[lab].to_numpy()[missing]]) for lab in LABELS}
+    for name, f in (("full_gallery_raw", lambda x: x), ("full_gallery_calibrated", lambda x: calibrate_virtual(x, cal))):
+        S = np.concatenate([img[qi] @ img.T, f(img[qi] @ virt_all.T)], axis=1)
+        S[np.arange(len(qi)), qi] = -np.inf
+        top = top_k(S, k)
+        res[name] = {lab: float((labs[lab][top] == vmeta[lab].to_numpy()[qi][:, None]).mean()) for lab in LABELS}
+        res[name]["share_without_photo_in_top_k"] = float((top >= len(rows)).mean())
+    res["gallery_share_without_photo"] = float(len(missing) / (len(rows) + len(missing)))
     res["n_products_reachable"] = {"before": int(len(rows)), "after": int(len(rec.products))}
     print("coverage", json.dumps(res))
     return res

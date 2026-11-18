@@ -34,7 +34,8 @@ from src.evaluation.retrieval import cosine_matrix, top_k
 from src.nlp.encoders import load_encoder
 from src.nlp.extract import load_text_embeddings, variant_dir
 from src.recommendation.fusion import fuse, normalize_scores
-from src.recommendation.hybrid import attribute_match, rerank_with_attributes, rrf, virtual_image_embeddings
+from src.recommendation.hybrid import (attribute_match, calibrate_virtual, fit_virtual_calibration,
+                                       rerank_with_attributes, rrf, virtual_image_embeddings)
 from src.vision.deep import build_extractor, encode_images, get_device
 from src.vision.extract import CLASSIC_METHODS, artifacts_dir, encode_classic, image_index, load_embeddings
 
@@ -117,6 +118,7 @@ class Recommender:
         self._image_enc: dict[str, object] = {}
         self._text_enc: dict[str, object] = {}
         self._virtual: dict[str, np.ndarray] = {}
+        self._virtual_cal: dict[str, tuple] = {}
         self.attr_weight = float(cfg.get("attribute_weight", 0.0))
 
     # ------------------------------------------------------------------ loading
@@ -153,6 +155,17 @@ class Recommender:
                 load_text_embeddings("fasttext", self.variant), self.image_embeddings(method),
                 self.image_rows, missing, k=5)
         return self._virtual[method]
+
+    def virtual_calibration(self, method: str) -> tuple:
+        """Quantile calibration of virtual-image scores, fitted on train products."""
+        if method not in self._virtual_cal:
+            from src.evaluation.split import load_split
+            split = self.products.product_code.map(load_split())
+            train_rows = np.flatnonzero(split.eq("train").to_numpy())
+            self._virtual_cal[method] = fit_virtual_calibration(
+                load_text_embeddings("fasttext", self.variant), self.image_embeddings(method),
+                self.image_rows, train_rows, k=5)
+        return self._virtual_cal[method]
 
     @cached_property
     def missing_rows(self) -> np.ndarray:
@@ -221,7 +234,16 @@ class Recommender:
         s = self.image_scores(image, method)
         if include_no_image and method not in CLASSIC_METHODS:
             q = self._image_encoder(method)([flatten_on_white(image)])
-            s = np.concatenate([s, cosine_matrix(q, self.virtual_embeddings(method))[0]])
+            virt = self.virtual_embeddings(method)
+            if exclude_rows is not None and len(exclude_rows):
+                # an excluded product (e.g. the catalogue example used as query) must not
+                # survive inside the virtual images of its text neighbours
+                keep = self.image_rows[~np.isin(self.image_rows, list(exclude_rows))]
+                virt = virtual_image_embeddings(load_text_embeddings("fasttext", self.variant),
+                                                self.image_embeddings(method), self.image_rows,
+                                                self.missing_rows, k=5, allowed_rows=keep)
+            virtual = cosine_matrix(q, virt)[0]
+            s = np.concatenate([s, calibrate_virtual(virtual, self.virtual_calibration(method))])
             rows = np.concatenate([self.image_rows, self.missing_rows])
         s = self._exclude(s, rows, exclude_rows)
         top = top_k(s[None, :], k or self.k)[0]

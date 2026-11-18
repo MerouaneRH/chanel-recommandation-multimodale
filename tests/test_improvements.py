@@ -4,8 +4,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from src.recommendation.hybrid import (attribute_match, product_has, query_attributes, ranks,
-                                       rerank_with_attributes, rrf, virtual_image_embeddings)
+from src.recommendation.hybrid import (attribute_match, calibrate_virtual, fit_virtual_calibration,
+                                       product_has, query_attributes, ranks, rerank_with_attributes, rrf,
+                                       virtual_image_embeddings)
 from src.vision.deep import l2_normalize
 
 
@@ -72,3 +73,19 @@ def test_virtual_image_embeddings():
     # a product never borrows its own image, and the pool can be restricted
     v0 = virtual_image_embeddings(text, img, image_rows, np.array([0]), k=1, allowed_rows=np.array([1, 2]))
     assert not np.allclose(v0[0], img[0])
+
+
+def test_virtual_calibration_is_monotonic_and_deflates_centroid_scores():
+    rng = np.random.default_rng(1)
+    centres = l2_normalize(rng.normal(size=(4, 32)))
+    img = l2_normalize(np.repeat(centres, 10, axis=0) + 0.6 * rng.normal(size=(40, 32)))
+    text = l2_normalize(np.repeat(centres, 10, axis=0) + 0.3 * rng.normal(size=(40, 32)))
+    rows = np.arange(40)
+    cal = fit_virtual_calibration(text, img, rows, rows[:30], k=5)
+    x = np.linspace(-1, 1, 50)
+    y = calibrate_virtual(x, cal)
+    assert np.all(np.diff(y) >= -1e-12)                       # order preserved
+    virt = virtual_image_embeddings(text, img, rows, rows[30:], k=5, allowed_rows=rows[:30])
+    raw = img[:30] @ virt.T                                   # averages look closer than photos...
+    assert raw.mean() > (img[:30] @ img[30:].T).mean()
+    assert calibrate_virtual(raw, cal).mean() < raw.mean()    # ...calibration pulls them back

@@ -149,6 +149,8 @@ def show_results(res: pd.DataFrame, mode: str, text_score: str = "cosinus") -> N
                     score = f"score RRF {r.score:.2f}"
                 elif mode == "text" and text_score != "cosinus":
                     score = f"score fusionné (z) {r.score:+.2f}"
+                elif mode == "image" and not isinstance(r.image_path, str):
+                    score = f"score calibré {r.score:.3f}"
                 else:
                     score = f"cosinus {r.score:.3f}"
                 st.markdown(f'<div class="card-meta">{r.category2_code} · {price}<br>{desc}<br>{score}</div>',
