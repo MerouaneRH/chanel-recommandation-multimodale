@@ -79,6 +79,7 @@ def metrics_on(sim_rows: np.ndarray, gallery_labels: np.ndarray, query_labels: n
 
 
 def run() -> dict:
+    state = git_state()  # snapshot before computing: files edited meanwhile must not count
     cfg = load_config()
     k = cfg["evaluation"]["k"]
     meta = text_meta()
@@ -131,7 +132,7 @@ def run() -> dict:
             print(f"{variant:14s} {m:20s} P@10 cat1 {r['category1_code']['precision@k']:.3f} "
                   f"cat2 {r['category2_code']['precision@k']:.3f} "
                   f"handmade cat1 {r['category1_code']['handmade']['precision@k']:.3f}")
-    return {**git_state(), "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    return {**state, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "protocol": {"k": k, "n_gallery": int(len(meta)), "n_queries": int(q.sum()),
                          "n_short_queries": int((q & meta.is_short).sum()),
                          "n_ambiguous_queries": int((q & meta.is_ambiguous).sum()),

@@ -9,121 +9,17 @@ Usage:
 """
 from __future__ import annotations
 
-import json
-import sys
 from datetime import date
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+import numpy as np
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import cm
+from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table
 
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-from reportlab.lib import colors  # noqa: E402
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY  # noqa: E402
-from reportlab.lib.pagesizes import A4  # noqa: E402
-from reportlab.lib.styles import ParagraphStyle  # noqa: E402
-from reportlab.lib.units import cm  # noqa: E402
-from reportlab.pdfbase import pdfmetrics  # noqa: E402
-from reportlab.pdfbase.ttfonts import TTFont  # noqa: E402
-from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate,  # noqa: E402
-                                Spacer, Table, TableStyle)
-
-OUT = ROOT / "reports" / "rapport_projet_chanel.pdf"
-FIG = ROOT / "reports" / "figures"
-FONT_DIR = Path("/System/Library/Fonts/Supplemental")
-
-# ----------------------------------------------------------------------------- data
-V = json.loads((ROOT / "artifacts/metrics/visual.json").read_text())
-T = json.loads((ROOT / "artifacts/metrics/text.json").read_text())
-F = json.loads((ROOT / "artifacts/metrics/fusion.json").read_text())
-H = json.loads((ROOT / "artifacts/vision/resnet50_ft_history.json").read_text())
-P = pd.read_parquet(ROOT / "data/processed/products.parquet")
-VM, TM, FC, TF = V["methods"], T["methods"], F["combined"], F["text_fusion"]
-C1, C2 = "category1_code", "category2_code"
-
-
-def fr(x: float, d: int = 3) -> str:
-    """French decimal format."""
-    return f"{x:.{d}f}".replace(".", ",")
-
-
-def pct(x: float, d: int = 0) -> str:
-    return f"{100 * x:.{d}f}".replace(".", ",") + " %"
-
-
-def n(x: int) -> str:
-    return f"{x:,}".replace(",", " ")
-
-
-def vp(m, lab=C1, key="precision@k"):
-    return VM[m][lab][key]
-
-
-def tp(m, v="text_enriched", lab=C1, key="precision@k"):
-    x = TM[f"{m}|{v}"][lab]
-    return x[key] if not isinstance(key, tuple) else x[key[0]][key[1]]
-
-
-# ----------------------------------------------------------------------------- styles
-for name, file in [("Arial", "Arial.ttf"), ("Arial-Bold", "Arial Bold.ttf"),
-                   ("Arial-Italic", "Arial Italic.ttf"), ("Arial-BoldItalic", "Arial Bold Italic.ttf")]:
-    pdfmetrics.registerFont(TTFont(name, str(FONT_DIR / file)))
-pdfmetrics.registerFontFamily("Arial", normal="Arial", bold="Arial-Bold", italic="Arial-Italic",
-                              boldItalic="Arial-BoldItalic")
-
-INK, INK2, MUTED, RULE, ACCENT = (colors.HexColor(c) for c in ("#111111", "#4a4946", "#7d7b75", "#d9d7cf", "#8a6d3b"))
-BODY = ParagraphStyle("body", fontName="Arial", fontSize=10.2, leading=14.6, textColor=INK,
-                      alignment=TA_JUSTIFY, spaceAfter=5)
-SMALL = ParagraphStyle("small", parent=BODY, fontSize=8.2, leading=10.6, textColor=INK2, alignment=0)
-CAP = ParagraphStyle("cap", parent=SMALL, fontName="Arial-Italic", alignment=TA_CENTER, spaceBefore=2, spaceAfter=9)
-H1 = ParagraphStyle("h1", fontName="Arial-Bold", fontSize=13.5, leading=17, textColor=INK, spaceBefore=12, spaceAfter=6)
-H2 = ParagraphStyle("h2", fontName="Arial-Bold", fontSize=10.6, leading=14, textColor=INK2, spaceBefore=8, spaceAfter=3)
-TITLE = ParagraphStyle("title", fontName="Arial-Bold", fontSize=20, leading=24, textColor=INK, alignment=TA_CENTER)
-SUB = ParagraphStyle("sub", fontName="Arial", fontSize=11, leading=15, textColor=INK2, alignment=TA_CENTER)
-BUL = ParagraphStyle("bul", parent=BODY, leftIndent=12, bulletIndent=2, spaceAfter=2.5)
-CELL = ParagraphStyle("cell", fontName="Arial", fontSize=8, leading=10, textColor=INK)
-CELLB = ParagraphStyle("cellb", parent=CELL, fontName="Arial-Bold")
-
-
-def p(text, style=BODY):
-    return Paragraph(text, style)
-
-
-def bullets(items):
-    return [Paragraph(t, BUL, bulletText="•") for t in items]
-
-
-def figure(name: str, width_cm: float, caption: str):
-    path = FIG / name
-    from PIL import Image as PILImage
-    w, h = PILImage.open(path).size
-    width = width_cm * cm
-    img = Image(str(path), width=width, height=width * h / w)
-    return KeepTogether([img, Paragraph(caption, CAP)])
-
-
-def table(rows, widths, header_rows=1, align_right_from=1, highlight_rows=()):
-    data = [[Paragraph(str(c), CELLB if i < header_rows else CELL) for c in r] for i, r in enumerate(rows)]
-    t = Table(data, colWidths=[w * cm for w in widths], repeatRows=header_rows, hAlign="CENTER")
-    style = [("LINEABOVE", (0, 0), (-1, 0), 0.8, INK), ("LINEBELOW", (0, header_rows - 1), (-1, header_rows - 1), 0.5, INK),
-             ("LINEBELOW", (0, -1), (-1, -1), 0.8, INK), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-             ("TOPPADDING", (0, 0), (-1, -1), 2.2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.2),
-             ("LEFTPADDING", (0, 0), (-1, -1), 3), ("RIGHTPADDING", (0, 0), (-1, -1), 3)]
-    for r in highlight_rows:
-        style.append(("BACKGROUND", (0, r), (-1, r), colors.HexColor("#f3efe6")))
-    t.setStyle(TableStyle(style))
-    return t
-
-
-def on_page(canvas, doc):
-    canvas.saveState()
-    canvas.setFont("Arial", 7.5)
-    canvas.setFillColor(MUTED)
-    if doc.page > 1:
-        canvas.drawString(2 * cm, A4[1] - 1.2 * cm, "Système multimodal de recommandation de produits Chanel — M2 Big Data")
-    canvas.drawRightString(A4[0] - 2 * cm, 1.2 * cm, f"{doc.page}")
-    canvas.restoreState()
+from report_common import *  # noqa: F401,F403  (data, styles, helpers)
+from report_common import (C1, C2, CAP, FC, FIG, OUT, H, P, T, TF, TM, V, VM, F, I, BODY, H1, H2, SMALL, SUB,
+                           TITLE, bullets, figure, fr, n, on_page, p, pct, table, tp, vp)
+from report_improvements import improvements_section
 
 
 # ----------------------------------------------------------------------------- content
@@ -153,8 +49,10 @@ def build_story() -> list:
                "pour pertinence l'appartenance à la même catégorie. Le ResNet50 fine-tuné et CLIP dominent côté "
                "image ; côté texte, l'ajout du nom du produit tiré de l'URL améliore toutes les méthodes, FastText "
                "domine produit à produit sur les grands univers et CLIP texte sur les requêtes libres multilingues. La recherche "
-               f"combinée retenue atteint une P@10 de {fr(cf['test_at_chosen'][C1])} sur les grandes catégories, "
-               "au-dessus de l'image seule et du texte seul."))
+               f"combinée initiale atteint une P@10 de {fr(cf['test_at_chosen'][C1])} sur les grandes catégories, "
+               "au-dessus de l'image seule et du texte seul. Une vague d'amélioration (fusion par rang de quatre "
+               "encodeurs texte, reclassement par couleur et matière, couverture des produits sans photo) améliore "
+               "ensuite la recherche par texte et surtout la recherche combinée quand on demande une couleur."))
     s.append(Spacer(1, 4))
     s.append(table([
         ["Partie", "Principal résultat", "Chiffre clé"],
@@ -162,6 +60,10 @@ def build_story() -> list:
         ["2. Image", f"Meilleur descripteur : ResNet50 fine-tuné", f"P@10 {fr(vp('resnet50_ft'))} (univers), {fr(vp('resnet50_ft', C2))} (sous-cat.)"],
         ["3. Texte", "Meilleur sur requêtes libres : CLIP texte", f"P@10 {fr(tp('clip_text', key=('handmade', 'precision@k')))} (univers)"],
         ["4. Plateforme", "Fusion CLIP image + (CLIP texte + FastText)", f"P@10 {fr(cf['test_at_chosen'][C1])} à α = {fr(cf['alpha_chosen_on_train'], 1)}"],
+        ["5. Améliorations", "Texte : hybride RRF + attributs",
+         f"score {fr(I['text']['clip_text']['score'])} → {fr(I['text'][I['best']['text']]['score'])}"],
+        ["", "Combinée : CLIP + hybride RRF + attributs",
+         f"score {fr(I['combined']['clip_vit_b32 + clip_text+fasttext']['score'])} → {fr(I['combined'][I['best']['combined']]['score'])}"],
     ], [2.6, 7.2, 6.2]))
 
     # ---------------------------------------------------------------- 1. data
@@ -338,11 +240,14 @@ def build_story() -> list:
     s.append(table([
         ["Mode", "Entrée", "Galerie", "Descripteurs par défaut"],
         ["Image", "photo chargée ou produit du catalogue", f"{n_img} produits avec image", "CLIP ViT-B/32"],
-        ["Texte", "description (de, fr, en)", "1 428 produits, texte enrichi", "CLIP texte"],
-        ["Combinée", "image + texte", f"{n_img} produits avec image", "CLIP image + (CLIP texte + FastText), α = "
-         f"{fr(cf['alpha_chosen_on_train'], 1)}"],
+        ["Texte", "description (de, fr, en)", "1 428 produits, texte enrichi",
+         "hybride RRF (TF-IDF caractères, FastText, CLIP, CLIP multilingue) + attributs"],
+        ["Combinée", "image + texte", f"{n_img} produits avec image",
+         f"CLIP image + hybride RRF (TF-IDF, FastText, CLIP) + attributs, α = {fr(I['combined'][I['best']['combined']]['alpha'], 1)}"],
     ], [2.0, 4.6, 4.4, 5.6]))
-    s.append(Spacer(1, 6))
+    s.append(p("Tableau 4 — Les trois modes et leurs réglages par défaut après la vague d'amélioration "
+               "(section 6). Les sections 5 et 6 retracent comment ils ont été choisis.", CAP))
+    s.append(Spacer(1, 4))
     s.append(p("<b>Pondération.</b> Les cosinus image et texte n'ont pas la même échelle ; chaque vecteur de scores "
                "est donc standardisé (z-score) sur la galerie pour la requête courante, puis "
                "<i>score = α · image + (1 − α) · texte</i>. α est choisi sur des requêtes <i>train</i> simulées "
@@ -355,13 +260,13 @@ def build_story() -> list:
         rows.append([label, fr(r["alpha_chosen_on_train"], 1), fr(r["test_at_chosen"][C1]),
                      fr(r["test_image_only"][C1]), fr(r["test_text_only"][C1]), fr(r["test_at_chosen"][C2])])
     s.append(table(rows, [5.4, 1.7, 1.7, 2.0, 2.0, 2.5], highlight_rows=(2,)))
-    s.append(p(f"Tableau 4 — Recherche combinée, P@10 en univers sur {cf['n_test_queries']} requêtes de test.", CAP))
+    s.append(p(f"Tableau 5 — Recherche combinée, P@10 en univers sur {cf['n_test_queries']} requêtes de test.", CAP))
     st = cf["test_strict_title_twins"]
     s.append(p(f"Avec CLIP texte seul, la fusion n'apporte presque rien ({fr(cc['test_at_chosen'][C1])} contre "
                f"{fr(cc['test_image_only'][C1])} pour l'image seule). Avec CLIP texte + FastText, elle dépasse "
                "chacune de ses deux parties, et le gain résiste quand on exclut les produits au titre identique "
-               f"({fr(st['at_chosen'][C1])} contre {fr(st['image_only'][C1])} et {fr(st['text_only'][C1])}). C'est "
-               "le réglage par défaut de la recherche combinée. La fusion CLIP texte + FastText n'est pas retenue "
+               f"({fr(st['at_chosen'][C1])} contre {fr(st['image_only'][C1])} et {fr(st['text_only'][C1])}). C'était "
+               "le réglage par défaut avant la vague d'amélioration. La fusion CLIP texte + FastText n'est pas retenue "
                "pour la recherche par texte seule : elle gagne en allemand "
                f"({fr(TF['clip_text+fasttext'][C1]['handmade_by_lang']['de'], 2)}) mais perd en français "
                f"({fr(TF['clip_text+fasttext'][C1]['handmade_by_lang']['fr'], 2)} contre "
@@ -377,17 +282,19 @@ def build_story() -> list:
         "Texte : « red lipstick » renvoie 9 rouges à lèvres sur 10 ; « ohrringe aus weißgold mit diamanten », "
         "7 boucles d'oreilles sur 10. Échec net sur « sac à main noir en cuir » : aucun sac avec CLIP (3 sur 10 "
         "avec SBERT). Le français est le point faible de CLIP texte sur ce catalogue.",
-        "Combinée : un sac noir + « rosa » garde 10 sacs mais un seul rose avec le réglage par défaut ; avec "
+        "Combinée : un sac noir + « rosa » garde 10 sacs mais un seul rose avec le réglage initial ; avec "
         "TF-IDF caractères comme descripteur texte, 5 sacs roses sur 10. Pour modifier un attribut précis, la "
-        "correspondance exacte des mots fonctionne mieux. Ce n'est qu'un cas : l'option est proposée dans "
-        "l'application, sans changer le réglage par défaut.",
+        "correspondance exacte des mots fonctionne mieux. Ce cas a motivé la vague d'amélioration (section 6).",
         "Temps de réponse, modèles chargés : environ 20 ms par image, 10 ms par texte (CLIP), 30 ms en combiné.",
     ])
     s.append(figure("plat_case_combined_rosa.png", 15.5, "Figure 13 — Recherche combinée : sac noir + « rosa », "
                     "α = 0,7, descripteur texte TF-IDF caractères."))
 
-    # ---------------------------------------------------------------- 6. limits
-    s.append(p("6. Conformité au sujet", H1))
+    # ---------------------------------------------------------------- 6. improvements
+    s += improvements_section()
+
+    # ---------------------------------------------------------------- 7. conformity
+    s.append(p("7. Conformité au sujet", H1))
     s.append(table([
         ["Exigence du sujet", "Où", "Réalisé"],
         ["Exploration : colonnes, distributions, qualité des images, biais", "Notebook 1, § 1", "oui"],
@@ -400,34 +307,39 @@ def build_story() -> list:
         ["Qualité sémantique, similarité, robustesse, visualisation", "Notebook 3, § 4", "oui"],
         ["Plateforme Streamlit ou Dash, 3 modes, 10 résultats", "app/app.py, § 5", "oui"],
         ["Similarité cosinus, pondération, validation sur cas pratiques", "Notebook 4, § 5", "oui"],
-        ["Code source documenté, prototype fonctionnel", "README, tests", "oui (88 tests)"],
+        ["Code source documenté, prototype fonctionnel", "README, tests", "oui (100 tests)"],
         ["Entraînement d'un modèle from scratch (option)", "—", "non (option du sujet)"],
     ], [8.6, 3.8, 4.2]))
-    s.append(p("Tableau 5 — Correspondance entre les exigences du sujet et le travail rendu.", CAP))
-    s.append(p("7. Limites et perspectives", H1))
+    s.append(p("Tableau 8 — Correspondance entre les exigences du sujet et le travail rendu.", CAP))
+    s.append(p("8. Limites et perspectives", H1))
     s += bullets([
         "La pertinence est mesurée par la catégorie, pas par un jugement humain. Un petit jeu de paires annotées "
         "à la main permettrait de valider les classements au-delà de cette approximation.",
-        f"{pct(1 - n_img / len(P))} des images sont introuvables, surtout pour les bijoux et les montres ; les "
-        "recherches par image et combinée ne couvrent qu'une partie du catalogue.",
+        f"{pct(1 - n_img / len(P))} des images sont introuvables, surtout pour les bijoux et les montres. "
+        "L'option « produits sans photo » les rend accessibles en recherche par image, mais par un détour textuel : "
+        "leur classement dépend de la qualité des textes.",
         "Les 28 requêtes libres ont été écrites pour ce projet : elles donnent un ordre de grandeur, pas une "
         "mesure fine.",
-        "CLIP texte est faible en français et sur les requêtes d'un ou deux mots. Pistes : un encodeur texte "
-        "multilingue aligné sur CLIP, ou une fusion avec un score lexical pour les attributs (couleur, matière).",
+        "Le français reste le point faible de la recherche par texte : la fusion par rang l'améliore, mais "
+        "« sac à main noir en cuir » reste difficile, faute de mot français dans le catalogue. Une traduction "
+        "automatique des requêtes vers l'allemand serait la piste suivante.",
+        "Le poids du reclassement par attributs a été choisi au bord de la grille testée (4) : une valeur plus "
+        "forte pourrait faire mieux, au risque de trop privilégier le mot au détriment de l'image.",
         "Le ResNet50 fine-tuné, meilleur descripteur image, n'est pas aligné sur le texte. Fine-tuner CLIP sur "
         "les paires image–nom du produit pourrait réunir les deux avantages.",
     ])
 
     # ---------------------------------------------------------------- 7. reproducibility
-    s.append(p("8. Reproductibilité", H1))
+    s.append(p("9. Reproductibilité", H1))
     s.append(p("Le code est organisé en modules (<i>src/data</i>, <i>src/vision</i>, <i>src/nlp</i>, "
                "<i>src/evaluation</i>, <i>src/recommendation</i>) pilotés par un fichier <i>config.yaml</i> unique ; "
                "les graines aléatoires sont fixées. Les étapes (téléchargement, nettoyage, extraction, "
                "fine-tuning, benchmarks) sont des commandes décrites dans le README, chacune mettant ses sorties "
-               "en cache. Les quatre notebooks sont générés et exécutés par des scripts. 88 tests automatiques "
+               "en cache. Les quatre notebooks sont générés et exécutés par des scripts. 100 tests automatiques "
                "couvrent le nettoyage, chaque descripteur, les métriques, la fusion, le moteur de recommandation "
                "et un passage de l'application dans ses trois modes. Les métriques citées proviennent des commits "
-               f"{V['git_sha'][:7]} (image), {T['git_sha'][:7]} (texte) et {F['git_sha'][:7]} (fusion)."))
+               f"{V['git_sha'][:7]} (image), {T['git_sha'][:7]} (texte), {F['git_sha'][:7]} (fusion) et "
+               f"{I['git_sha'][:7]} (améliorations)."))
 
     s.append(p("Références", H1))
     refs = [

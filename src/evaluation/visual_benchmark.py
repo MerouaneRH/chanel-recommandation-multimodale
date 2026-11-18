@@ -78,6 +78,7 @@ def query_latency_ms(emb: np.ndarray, k: int, n: int = 200) -> float:
 
 
 def run() -> dict:
+    state = git_state()  # snapshot before computing: files edited meanwhile must not count
     cfg = load_config()
     k = cfg["evaluation"]["k"]
     meta = visual_meta()
@@ -99,7 +100,7 @@ def run() -> dict:
                       "strict_precision@k": strict["precision@k"], "strict_map@k": strict["map@k"],
                       **class_separation(emb[test], meta.loc[test, lab].to_numpy())}
         results[m] = r
-    return {**git_state(), "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    return {**state, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "protocol": {"k": k, "n_gallery": int(len(meta)), "n_queries": int(queries.sum()),
                          "queries": "test split, image available, photo not shared",
                          "relevance": "same label as the query",

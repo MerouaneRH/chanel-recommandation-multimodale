@@ -200,6 +200,7 @@ def coverage(rec: Recommender, k: int) -> dict:
 
 
 def run() -> dict:
+    state = git_state()  # snapshot before computing: files edited meanwhile must not count
     k = load_config()["evaluation"]["k"]
     rec = Recommender()
     comb, w = combined_search(rec, k)
@@ -207,7 +208,7 @@ def run() -> dict:
     cov = coverage(rec, k)
     best_text = max((m for m in txt), key=lambda m: txt[m]["score"])
     best_comb = max((m for m in comb if not m.startswith("_")), key=lambda m: comb[m]["score"])
-    return {**git_state(), "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    return {**state, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "protocol": {"k": k, "selection": "weights chosen on train queries; methods ranked by the "
                          "pre-registered test score described in the module docstring",
                          "text_score": "mean P@10 of free queries (univers, sous-cat.), product queries "

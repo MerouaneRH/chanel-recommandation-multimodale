@@ -20,6 +20,7 @@ d'un split de test jamais utilisé pour entraîner ou régler. Les chiffres vien
 | 2. Image | 9 descripteurs ; ResNet50 fine-tuné en tête (P@10 0,922 univers, 0,738 sous-catégorie), CLIP juste derrière ; HOG meilleur classique | `notebooks/02_visual_descriptors.ipynb` |
 | 3. Texte | 7 méthodes × 2 textes ; le nom tiré de l'URL améliore toutes les méthodes ; FastText meilleur produit → produit en univers, CLIP texte sur les requêtes libres multilingues | `notebooks/03_text_descriptors.ipynb` |
 | 4. Plateforme | recherche combinée CLIP image + (CLIP texte + FastText), α = 0,7 choisi sur train : P@10 0,951 univers, au-dessus de l'image seule (0,915) et du texte seul (0,937) | `notebooks/04_platform_validation.ipynb` |
+| 5. Améliorations | fusion par rang de 4 encodeurs texte + reclassement par couleur et matière : meilleure recherche par texte et recherche combinée nettement meilleure quand on demande une couleur ; produits sans photo accessibles en option | `artifacts/metrics/improvements.json`, rapport § 6 |
 
 Un rapport de synthèse de 10 pages, en PDF, reprend ces résultats :
 [`reports/rapport_projet_chanel.pdf`](reports/rapport_projet_chanel.pdf). Il est généré par
@@ -58,6 +59,8 @@ python -m src.nlp.extract                # descripteurs textuels (artifacts/nlp/
 python -m src.evaluation.visual_benchmark
 python -m src.evaluation.text_benchmark
 python -m src.evaluation.fusion_benchmark
+python -m src.nlp.extract --methods mclip_text   # vague d'amélioration
+python -m src.evaluation.improvements_benchmark
 ```
 
 Les notebooks sont générés et exécutés par des scripts, ce qui les rend relisibles dans git :
@@ -82,9 +85,15 @@ Trois modes dans la barre latérale :
 - **Recherche par image** : charger une photo (JPG, PNG, WEBP ; 10 Mo au plus, orientation EXIF des photos de téléphone respectée) ou choisir un produit du catalogue
   (il est alors exclu de ses propres résultats) ; 10 produits visuellement proches.
 - **Recherche par texte** : une description en allemand, français ou anglais ; 10 produits avec
-  image et description.
+  image et description. Par défaut : fusion par rang de TF-IDF caractères, FastText, CLIP texte et
+  CLIP multilingue, puis reclassement par couleur et matière.
 - **Recherche combinée** : une image et un texte (par exemple une couleur) ; le curseur α règle le
-  poids de l'image.
+  poids de l'image. Par défaut : CLIP image + fusion par rang de trois encodeurs texte + reclassement
+  par couleur et matière.
+
+Options de la barre latérale : « Reclassement couleur / matière » (texte et combiné) et « Inclure les
+produits sans photo » (image), qui classe aussi les 524 produits sans photo via les photos des produits
+au texte le plus proche.
 
 Les descripteurs sont modifiables dans la barre latérale ; la qualité mesurée du descripteur choisi
 y est rappelée.
@@ -125,9 +134,10 @@ les reconstruisent.
 
 - La pertinence est mesurée par la catégorie, pas par un jugement humain ; les 28 requêtes libres
   sont écrites pour ce projet.
-- 37 % des images sont introuvables (bijoux et montres surtout) : les modes image et combiné ne
-  couvrent que 904 produits.
-- CLIP texte est faible en français sur ce catalogue (« sac à main noir en cuir » ne renvoie aucun
-  sac) et sur les requêtes d'un ou deux mots ; SBERT multilingue ou FastText sont proposés en option.
-- Pour modifier un attribut précis en recherche combinée (une couleur), le descripteur TF-IDF
-  caractères a mieux fonctionné que le réglage par défaut sur le cas testé.
+- 37 % des images sont introuvables (bijoux et montres surtout). L'option « produits sans photo »
+  les rend accessibles en recherche par image, par un détour textuel ; le mode combiné reste limité
+  aux 904 produits avec photo.
+- Le français reste le point faible de la recherche par texte : la fusion par rang l'améliore, mais
+  le catalogue ne contient aucun mot français pour certains produits (« sac à main »).
+- Le poids du reclassement par attributs (4) est au bord de la grille testée ; une valeur plus forte
+  n'a pas été essayée.

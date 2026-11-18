@@ -45,6 +45,7 @@ def text_query_matrix(rec: Recommender, method: str, texts: list[str]) -> np.nda
 
 
 def run() -> dict:
+    state = git_state()  # snapshot before computing: files edited meanwhile must not count
     cfg = load_config()
     k, grid = cfg["evaluation"]["k"], cfg["platform"]["alpha_grid"]
     rec = Recommender()
@@ -139,7 +140,7 @@ def run() -> dict:
                                      for lang in handmade.lang.unique()}}
         print(m, {lab: {kk: round(v, 3) for kk, v in d.items() if kk != "handmade_by_lang"} for lab, d in text_fusion[m].items()})
 
-    return {**git_state(), "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    return {**state, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "protocol": {"k": k, "gallery": "904 products with an image",
                          "alpha": "image weight; chosen on train queries (mean P@10 of both labels), reported on test",
                          "exclusions": "self, same photo, identical enriched text",
