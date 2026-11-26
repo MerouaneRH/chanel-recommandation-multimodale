@@ -1,0 +1,9 @@
+{
+  "name": "siglip2_image",
+  "n": 904,
+  "dim": 768,
+  "seconds": 18.7,
+  "ms_per_item": 20.7,
+  "hf_id": "google/siglip2-base-patch16-256",
+  "revision": "3f9f96cb90da5dbc758b01813f2f6f1aee24c1ab"
+}

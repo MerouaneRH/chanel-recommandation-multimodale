@@ -26,7 +26,13 @@ from src.recommendation.engine import InvalidQuery, Recommender, image_from_byte
 
 MODES = {"image": "Recherche par image", "text": "Recherche par texte", "combined": "Recherche combinée"}
 LABELS = {
-    "clip_vit_b32": "CLIP ViT-B/32 (défaut)", "resnet50_ft": "ResNet50 fine-tuné",
+    "clip_vit_b32": "CLIP ViT-B/32", "resnet50_ft": "ResNet50 fine-tuné",
+    "siglip2_image": "SigLIP 2 (2025)", "dinov2_image": "DINOv2", "qwen3vl_image": "Qwen3-VL-Embedding (2026)",
+    "ensemble_rrf": "Ensemble RRF : CLIP + SigLIP 2 + DINOv2 + Qwen3-VL",
+    "qwen3_text": "Qwen3-Embedding (2025)", "siglip2_text": "SigLIP 2 texte",
+    "qwen3vl_product": "Qwen3-VL : texte → photo + texte des produits",
+    "hybrid_v3": "Hybride RRF : TF-IDF + FastText + Qwen3 + Qwen3-VL",
+    "qwen3vl_joint": "Qwen3-VL : photo + texte en un seul vecteur",
     "efficientnet_b0": "EfficientNet-B0", "resnet50": "ResNet50 (ImageNet)",
     "hog": "HOG (forme, classique)", "color_hsv": "Histogramme HSV (couleur, classique)",
     "clip_text": "CLIP texte", "clip_text+fasttext": "CLIP texte + FastText",
@@ -139,7 +145,11 @@ def show_results(res: pd.DataFrame, mode: str, text_score: str = "cosinus") -> N
                 st.markdown(f'<div class="card-title">{r["rank"]}. {name}</div>', unsafe_allow_html=True)
                 desc = (r.title_clean or "—")[:70]
                 price = f"{r.price:,.0f} €".replace(",", " ")
-                if mode == "combined":
+                if mode == "combined" and text_score == "joint":
+                    score = f"similarité photo + texte {r.score:.3f}"
+                elif mode == "text" and text_score == "cross-encoder":
+                    score = f"pertinence (cross-encodeur) {r.score:.2f}"
+                elif mode == "combined":
                     txt = {"cosinus": f"texte {r.sim_text:.2f}", "rrf": f"texte RRF {r.sim_text:.3f}"}.get(
                         text_score, f"texte (z) {r.sim_text:+.2f}")
                     score = f"image {r.sim_image:.2f} · {txt}"
@@ -186,20 +196,26 @@ def main() -> None:
         mode = pick("Mode", list(MODES), MODES, widget=st.radio)
         image_method = pick("Descripteur image", cfg["image_methods"], LABELS, disabled=mode == "text")
         text_default = cfg["default_combined_text_method"] if mode == "combined" else cfg["default_text_method"]
-        text_method = pick("Descripteur texte", cfg["text_methods"], LABELS,
-                           index=cfg["text_methods"].index(text_default), disabled=mode == "image",
+        text_options = cfg["combined_text_methods"] if mode == "combined" else cfg["text_methods"]
+        text_method = pick("Descripteur texte", text_options, LABELS,
+                           index=text_options.index(text_default), disabled=mode == "image",
                            key=f"text_method_{mode}")
-        attributes, include_no_image = False, False
+        attributes, include_no_image, cross = False, False, False
         if mode in ("text", "combined"):
             attributes = st.checkbox("Reclassement couleur / matière", value=rec_default_attributes(),
                                      help="Les mots de couleur ou de matière de la requête (allemand, français, "
                                           "anglais) favorisent les produits qui les portent.")
+        if mode == "text":
+            cross = st.checkbox("Reclassement par cross-encodeur (Qwen3-Reranker)",
+                                value=bool(cfg.get("text_rerank", False)),
+                                help="Un second modèle relit les 30 premiers résultats avec la requête et les "
+                                     "reclasse. Plus précis, environ 1,5 s de plus par requête.")
         if mode == "image":
             include_no_image = st.checkbox("Inclure les produits sans photo", value=False,
                                            help="Les 524 produits sans photo sont rapprochés via les photos des "
                                                 "produits au texte le plus proche (descripteurs deep uniquement).")
         alpha = 0.5
-        if mode == "combined":
+        if mode == "combined" and text_method != "qwen3vl_joint":
             alpha = st.slider("Poids de l'image (α)", 0.0, 1.0, default_alpha(image_method, text_method, attributes), 0.05,
                               help="score = α · image + (1 − α) · texte, chaque score étant standardisé "
                                    "sur la galerie. Valeur par défaut choisie sur les requêtes d'entraînement.")
@@ -225,7 +241,7 @@ def main() -> None:
             if not text.strip():
                 st.info("Saisissez une description du produit recherché.")
                 return
-            out = rec.search_text(text, k=int(k), method=text_method, attributes=attributes)
+            out = rec.search_text(text, k=int(k), method=text_method, attributes=attributes, rerank=cross)
         else:
             left, right = st.columns(2)
             with left:

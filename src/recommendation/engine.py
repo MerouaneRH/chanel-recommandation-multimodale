@@ -41,7 +41,15 @@ from src.vision.extract import CLASSIC_METHODS, artifacts_dir, encode_classic, i
 
 TEXT_FUSIONS = {"clip_text+fasttext": ("clip_text", "fasttext", 0.5)}
 # Reciprocal rank fusion of several encoders (src/recommendation/hybrid.py)
-TEXT_RRF = {"hybrid_rrf3": ("tfidf_char", "fasttext", "clip_text"),
+# Wave 3 (src/modern): recent models. Image methods -> encoder key; text methods ->
+# (encoder key, gallery file in artifacts/modern); joint photo+text query for the combined mode.
+MODERN_IMAGE = {"siglip2_image": "siglip2", "dinov2_image": "dinov2", "qwen3vl_image": "qwen3vl"}
+MODERN_TEXT = {"qwen3_text": ("qwen3_text", "qwen3_text"), "siglip2_text": ("siglip2", "siglip2_text"),
+               "qwen3vl_product": ("qwen3vl", "qwen3vl_product")}
+IMAGE_RRF = {"ensemble_rrf": ("clip_vit_b32", "siglip2_image", "dinov2_image", "qwen3vl_image")}
+JOINT = "qwen3vl_joint"
+TEXT_RRF = {"hybrid_v3": ("tfidf_char", "fasttext", "qwen3_text", "qwen3vl_product"),
+            "hybrid_rrf3": ("tfidf_char", "fasttext", "clip_text"),
             "hybrid_rrf4": ("tfidf_char", "fasttext", "clip_text", "mclip_text")}
 RESULT_COLUMNS = ["product_code", "category1_code", "category2_code", "url_name", "title_clean",
                   "price", "image_path", "itemurl"]
@@ -119,13 +127,30 @@ class Recommender:
         self._text_enc: dict[str, object] = {}
         self._virtual: dict[str, np.ndarray] = {}
         self._virtual_cal: dict[str, tuple] = {}
+        self._modern: dict[str, object] = {}
+        self.text_rerank = bool(cfg.get("text_rerank", False))
         self.attr_weight = float(cfg.get("attribute_weight", 0.0))
 
     # ------------------------------------------------------------------ loading
     def image_embeddings(self, method: str) -> np.ndarray:
         if method not in self._image_emb:
-            self._image_emb[method] = load_embeddings(method)
+            from src.modern.extract import load_modern
+            self._image_emb[method] = load_modern(method) if method in MODERN_IMAGE else load_embeddings(method)
         return self._image_emb[method]
+
+    def modern(self, key: str):
+        """One shared instance per recent model (SigLIP 2 serves both image and text)."""
+        if key not in self._modern:
+            from src.modern import encoders
+            cls = {"siglip2": encoders.SigLIP2, "dinov2": encoders.DINOv2,
+                   "qwen3_text": encoders.Qwen3Text, "qwen3vl": encoders.Qwen3VL}[key]
+            self._modern[key] = cls(get_device())
+        return self._modern[key]
+
+    @cached_property
+    def reranker(self):
+        from src.modern.reranker import Qwen3Reranker
+        return Qwen3Reranker()
 
     def text_embeddings(self, method: str):
         if method not in self._text_emb:
@@ -134,7 +159,11 @@ class Recommender:
 
     def _image_encoder(self, method: str):
         if method not in self._image_enc:
-            if method in CLASSIC_METHODS:
+            if method in MODERN_IMAGE:
+                enc = self.modern(MODERN_IMAGE[method])
+                fn = enc.encode_documents if MODERN_IMAGE[method] == "qwen3vl" else enc.encode_images
+                self._image_enc[method] = fn
+            elif method in CLASSIC_METHODS:
                 self._image_enc[method] = lambda ims, m=method: encode_classic(m, ims)
             else:
                 state = None
@@ -184,6 +213,8 @@ class Recommender:
     def image_scores(self, image: Image.Image, method: str | None = None) -> np.ndarray:
         """Cosine similarity of the query image to the 904 gallery images."""
         method = method or self.image_method
+        if method in IMAGE_RRF:
+            return rrf([self.image_scores(image, m) for m in IMAGE_RRF[method]])
         q = self._image_encoder(method)([flatten_on_white(image)])
         return cosine_matrix(q, self.image_embeddings(method))[0]
 
@@ -200,6 +231,14 @@ class Recommender:
             return fuse(self.text_scores_batch(texts, a), self.text_scores_batch(texts, b), w, "zscore")
         if method in TEXT_RRF:
             return rrf([self.text_scores_batch(texts, m) for m in TEXT_RRF[method]])
+        if method in MODERN_TEXT:
+            from src.modern.extract import load_modern
+            key, gallery = MODERN_TEXT[method]
+            enc = self.modern(key)
+            q = enc.encode_texts(list(texts)) if key == "siglip2" else enc.encode_queries(list(texts))
+            if gallery not in self._text_emb:
+                self._text_emb[gallery] = load_modern(gallery)
+            return cosine_matrix(q, self._text_emb[gallery])
         q = self._text_encoder(method).encode(list(texts))
         return cosine_matrix(q, self.text_embeddings(method))
 
@@ -232,7 +271,7 @@ class Recommender:
         method = method or self.image_method
         rows = self.image_rows
         s = self.image_scores(image, method)
-        if include_no_image and method not in CLASSIC_METHODS:
+        if include_no_image and method not in CLASSIC_METHODS and method not in IMAGE_RRF:
             q = self._image_encoder(method)([flatten_on_white(image)])
             virt = self.virtual_embeddings(method)
             if exclude_rows is not None and len(exclude_rows):
@@ -252,7 +291,8 @@ class Recommender:
                             {"include_no_image": bool(include_no_image)})
 
     def search_text(self, text: str, k: int | None = None, method: str | None = None,
-                    exclude_rows=None, attributes: bool | None = None) -> SearchResult:
+                    exclude_rows=None, attributes: bool | None = None,
+                    rerank: bool | None = None) -> SearchResult:
         t0 = time.perf_counter()
         text = self._check_text(text)
         method = method or self.text_method
@@ -262,6 +302,10 @@ class Recommender:
         if self._use_attributes(attributes):
             s = rerank_with_attributes(s, attribute_match(text, self.attribute_texts), self.attr_weight)
             kind = "reranked"
+        if self.text_rerank if rerank is None else rerank:
+            from src.modern.reranker import rerank as cross_rerank
+            s = cross_rerank(s, text, self.products.text_enriched.fillna("").tolist(), self.reranker)
+            kind = "cross-encoder"
         top = top_k(s[None, :], k or self.k)[0]
         res = self._results(rows[top], {"score": s[top]})
         return SearchResult(res, "text", {"text": method}, 1000 * (time.perf_counter() - t0),
@@ -276,9 +320,19 @@ class Recommender:
         t0 = time.perf_counter()
         text = self._check_text(text)
         im_m, tx_m = image_method or self.image_method, text_method or self.text_method
-        s_img = self.image_scores(image, im_m)
-        s_txt = self.text_scores(text, tx_m)[self.image_rows]
-        s = self._exclude(fuse(s_img, s_txt, alpha, self.cfg["fusion_norm"]), self.image_rows, exclude_rows)
+        if tx_m == JOINT:
+            # one query vector for photo + text, against joint photo + text product documents
+            from src.modern.extract import load_modern
+            q = self.modern("qwen3vl").encode_queries([{"image": flatten_on_white(image), "text": text}])
+            if "qwen3vl_product" not in self._text_emb:
+                self._text_emb["qwen3vl_product"] = load_modern("qwen3vl_product")
+            s_img = s_txt = cosine_matrix(q, self._text_emb["qwen3vl_product"][self.image_rows])[0]
+            im_m = "qwen3vl (photo + texte)"
+            s = self._exclude(s_img.copy(), self.image_rows, exclude_rows)
+        else:
+            s_img = self.image_scores(image, im_m)
+            s_txt = self.text_scores(text, tx_m)[self.image_rows]
+            s = self._exclude(fuse(s_img, s_txt, alpha, self.cfg["fusion_norm"]), self.image_rows, exclude_rows)
         if self._use_attributes(attributes):
             texts = [self.attribute_texts[r] for r in self.image_rows]
             s = rerank_with_attributes(s, attribute_match(text, texts), self.attr_weight)
@@ -288,7 +342,8 @@ class Recommender:
             "sim_image": s_img[top], "sim_text": s_txt[top],
             "z_image": normalize_scores(s_img)[top], "z_text": normalize_scores(s_txt)[top]})
         return SearchResult(res, "combined", {"image": im_m, "text": tx_m}, 1000 * (time.perf_counter() - t0),
-                            {"alpha": alpha, "text_score": score_kind(tx_m)})
+                            {"alpha": None if tx_m == JOINT else alpha,
+                             "text_score": "joint" if tx_m == JOINT else score_kind(tx_m)})
 
     def _use_attributes(self, flag: bool | None) -> bool:
         """None = platform default (config `attribute_weight` > 0)."""

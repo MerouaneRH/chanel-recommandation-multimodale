@@ -84,8 +84,9 @@ nlp:
 
 platform:
   k: 10
-  image_methods: [clip_vit_b32, resnet50_ft, efficientnet_b0, resnet50, hog, color_hsv]
-  text_methods: [clip_text, hybrid_rrf4, hybrid_rrf3, clip_text+fasttext, mclip_text, fasttext, sbert_multilingual, tfidf_char]
+  image_methods: [clip_vit_b32, siglip2_image, ensemble_rrf, qwen3vl_image, dinov2_image, resnet50_ft, efficientnet_b0, resnet50, hog, color_hsv]
+  text_methods: [hybrid_rrf4, hybrid_v3, qwen3vl_product, qwen3_text, siglip2_text, clip_text, hybrid_rrf3, clip_text+fasttext, mclip_text, fasttext, sbert_multilingual, tfidf_char]
+  combined_text_methods: [hybrid_rrf3, qwen3vl_joint, hybrid_v3, hybrid_rrf4, clip_text+fasttext, clip_text]
   default_image_method: clip_vit_b32
   default_text_method: hybrid_rrf4       # text search: best in artifacts/metrics/improvements.json
   default_combined_text_method: hybrid_rrf3   # combined search: best in improvements.json
@@ -93,3 +94,11 @@ platform:
   text_variant: text_enriched
   fusion_norm: zscore          # per-query standardisation of each score vector before weighting
   alpha_grid: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+
+modern:                       # wave 3: recent models (src/modern/), all Apache-2.0, safetensors, no remote code
+  artifacts: artifacts/modern
+  siglip2: {hf_id: google/siglip2-base-patch16-256}
+  dinov2: {hf_id: facebook/dinov2-base}
+  qwen3_text: {hf_id: Qwen/Qwen3-Embedding-0.6B}
+  qwen3vl: {hf_id: Qwen/Qwen3-VL-Embedding-2B}
+  reranker: {hf_id: Qwen/Qwen3-Reranker-0.6B, top_n: 30}

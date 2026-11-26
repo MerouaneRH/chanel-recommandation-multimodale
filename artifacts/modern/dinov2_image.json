@@ -1,0 +1,9 @@
+{
+  "name": "dinov2_image",
+  "n": 904,
+  "dim": 768,
+  "seconds": 14.9,
+  "ms_per_item": 16.4,
+  "hf_id": "facebook/dinov2-base",
+  "revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415"
+}
