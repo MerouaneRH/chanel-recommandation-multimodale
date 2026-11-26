@@ -50,6 +50,26 @@ from src.vision.extract import load_embeddings
 C1, C2 = LABELS
 
 
+def product_line(df: pd.DataFrame) -> np.ndarray:
+    """Finer relevance proxy than the category: the first two words of the product
+    name ('coco crush', 'boy friend', 'quadratische sonnenbrille')."""
+    return df.url_name.fillna("").str.split().str[:2].str.join(" ").to_numpy()
+
+
+def per_query_p10(S: np.ndarray, labels: np.ndarray, query_labels: np.ndarray, k: int) -> np.ndarray:
+    idx = np.argsort(-S, axis=1)[:, :k]
+    return (labels[idx] == query_labels[:, None]).mean(1)
+
+
+def gain_ci(new: np.ndarray, base: np.ndarray, n: int = 2000) -> dict:
+    """Paired bootstrap 95 % interval of the mean per-query gain."""
+    d = new - base
+    rng = np.random.default_rng(0)
+    boots = [d[rng.integers(0, len(d), len(d))].mean() for _ in range(n)]
+    lo, hi = np.percentile(boots, [2.5, 97.5])
+    return {"gain": float(d.mean()), "ci95": [float(lo), float(hi)], "significant": bool(lo > 0 or hi < 0)}
+
+
 CACHE_VERSION = 2   # bump when query preparation changes
 
 
@@ -88,8 +108,13 @@ def image_search(k: int) -> dict:
     sims = {m: masked_similarities(e, groups) for m, e in embs.items()}
     sims["ensemble_rrf"] = rrf([sims[m] for m in ("clip_vit_b32", "siglip2_image", "dinov2_image", "qwen3vl_image")])
     out = {}
+    qi = np.flatnonzero(q)
+    labs = {C1: vm[C1].to_numpy(), C2: vm[C2].to_numpy(), "line": product_line(vm)}
+    base = {lab: per_query_p10(sims["clip_vit_b32"][qi], y, y[qi], k) for lab, y in labs.items()}
     for m, S in sims.items():
         r = {lab: retrieval_metrics(S, vm[lab].to_numpy(), q, k)["precision@k"] for lab in LABELS}
+        r["line"] = float(per_query_p10(S[qi], labs["line"], labs["line"][qi], k).mean())
+        r["vs_clip"] = {lab: gain_ci(per_query_p10(S[qi], y, y[qi], k), base[lab]) for lab, y in labs.items()}
         r["strict_" + C2] = retrieval_metrics(S, vm[C2].to_numpy(), strict, k)["precision@k"]
         r["score"] = float(np.mean([r[C1], r[C2], r["strict_" + C2]]))
         # selection score on train queries (resnet50_ft has seen the train images: excluded)
@@ -144,8 +169,13 @@ def text_search(rec: Recommender, k: int, attr_w: float) -> dict:
             S[sname][m + "+rerank"] = cached(f"rerank_{m}_{sname}", queries + [digest(S[sname][m]), attr_w], lambda: np.stack([
                 rerank(S[sname][m][i], qtext, texts, reranker) for i, qtext in enumerate(queries)]))
     out = {}
+    line = product_line(meta)
+    base_rows = {lab: per_query_p10(S["products"]["hybrid_rrf4+attributs"], y, y[qi], k)
+                 for lab, y in ((C2, meta[C2].to_numpy()), ("line", line))}
     for m in S["free"]:
-        r = {}
+        r = {"line_products": float(per_query_p10(S["products"][m], line, line[qi], k).mean()),
+             "vs_current_products": {lab: gain_ci(per_query_p10(S["products"][m], y, y[qi], k), base_rows[lab])
+                                     for lab, y in ((C2, meta[C2].to_numpy()), ("line", line))}}
         for lab in LABELS:
             y = meta[lab].to_numpy()
             exp = hm[f"expected_{lab.split('_')[0]}"].to_numpy()

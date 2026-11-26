@@ -20,6 +20,7 @@ from report_common import *  # noqa: F401,F403  (data, styles, helpers)
 from report_common import (C1, C2, CAP, FC, FIG, OUT, H, P, T, TF, TM, V, VM, F, I, BODY, H1, H2, SMALL, SUB,
                            TITLE, bullets, figure, fr, n, on_page, p, pct, table, tp, vp)
 from report_improvements import improvements_section
+from report_models import models_section
 
 
 # ----------------------------------------------------------------------------- content
@@ -288,9 +289,10 @@ def build_story() -> list:
 
     # ---------------------------------------------------------------- 6. improvements
     s += improvements_section()
+    s += models_section()
 
     # ---------------------------------------------------------------- 7. conformity
-    s.append(p("7. Conformité au sujet", H1))
+    s.append(p("8. Conformité au sujet", H1))
     s.append(table([
         ["Exigence du sujet", "Où", "Réalisé"],
         ["Exploration : colonnes, distributions, qualité des images, biais", "Notebook 1, § 1", "oui"],
@@ -307,8 +309,8 @@ def build_story() -> list:
         ["Entraînement d'un modèle from scratch (option)", "—", "non (option du sujet)"],
         ["Au-delà du sujet : vague d'amélioration", "§ 6, improvements.json", "oui"],
     ], [8.6, 3.8, 4.2]))
-    s.append(p("Tableau 8 — Correspondance entre les exigences du sujet et le travail rendu.", CAP))
-    s.append(p("8. Limites et perspectives", H1))
+    s.append(p("Tableau 11 — Correspondance entre les exigences du sujet et le travail rendu.", CAP))
+    s.append(p("9. Limites et perspectives", H1))
     s += bullets([
         "La pertinence est mesurée par la catégorie, pas par un jugement humain. Un petit jeu de paires annotées "
         "à la main permettrait de valider les classements au-delà de cette approximation.",
@@ -327,7 +329,7 @@ def build_story() -> list:
     ])
 
     # ---------------------------------------------------------------- 7. reproducibility
-    s.append(p("9. Reproductibilité", H1))
+    s.append(p("10. Reproductibilité", H1))
     s.append(p("Le code est organisé en modules (<i>src/data</i>, <i>src/vision</i>, <i>src/nlp</i>, "
                "<i>src/evaluation</i>, <i>src/recommendation</i>) pilotés par un fichier <i>config.yaml</i> unique ; "
                "les graines aléatoires sont fixées. Les étapes (téléchargement, nettoyage, extraction, "
