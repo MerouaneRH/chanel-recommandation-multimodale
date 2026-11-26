@@ -29,7 +29,7 @@ LABELS = {
     "clip_vit_b32": "CLIP ViT-B/32", "resnet50_ft": "ResNet50 fine-tuné",
     "siglip2_image": "SigLIP 2 (2025)", "dinov2_image": "DINOv2", "qwen3vl_image": "Qwen3-VL-Embedding (2026)",
     "ensemble_rrf": "Ensemble RRF : CLIP + SigLIP 2 + DINOv2 + Qwen3-VL",
-    "qwen3_text": "Qwen3-Embedding (2025)", "siglip2_text": "SigLIP 2 texte",
+    "qwen3vl_text": "Qwen3-VL-Embedding texte (2026)", "qwen3_text": "Qwen3-Embedding (2025)", "siglip2_text": "SigLIP 2 texte",
     "qwen3vl_product": "Qwen3-VL : texte → photo + texte des produits",
     "hybrid_v3": "Hybride RRF : TF-IDF + FastText + Qwen3 + Qwen3-VL",
     "qwen3vl_joint": "Qwen3-VL : photo + texte en un seul vecteur",
@@ -202,7 +202,8 @@ def main() -> None:
                            key=f"text_method_{mode}")
         attributes, include_no_image, cross = False, False, False
         if mode in ("text", "combined"):
-            attributes = st.checkbox("Reclassement couleur / matière", value=rec_default_attributes(),
+            default_attr = rec_default_attributes() and (mode == "combined" or bool(cfg.get("text_attributes", True)))
+            attributes = st.checkbox("Reclassement couleur / matière", value=default_attr, key=f"attr_{mode}",
                                      help="Les mots de couleur ou de matière de la requête (allemand, français, "
                                           "anglais) favorisent les produits qui les portent.")
         if mode == "text":
@@ -260,7 +261,7 @@ def main() -> None:
         return
 
     methods = ", ".join(LABELS.get(v, v) for v in out.methods.values())
-    extra = f" · α = {out.extra['alpha']:.2f}" if "alpha" in out.extra else ""
+    extra = f" · α = {out.extra['alpha']:.2f}" if out.extra.get("alpha") is not None else ""
     st.subheader(f"{len(out.results)} produits recommandés")
     st.caption(f"{methods}{extra} · {out.ms:.0f} ms")
     show_results(out.results, out.mode, out.extra.get("text_score", "cosinus"))

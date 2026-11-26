@@ -44,7 +44,8 @@ TEXT_FUSIONS = {"clip_text+fasttext": ("clip_text", "fasttext", 0.5)}
 # Wave 3 (src/modern): recent models. Image methods -> encoder key; text methods ->
 # (encoder key, gallery file in artifacts/modern); joint photo+text query for the combined mode.
 MODERN_IMAGE = {"siglip2_image": "siglip2", "dinov2_image": "dinov2", "qwen3vl_image": "qwen3vl"}
-MODERN_TEXT = {"qwen3_text": ("qwen3_text", "qwen3_text"), "siglip2_text": ("siglip2", "siglip2_text"),
+MODERN_TEXT = {"qwen3vl_text": ("qwen3vl", "qwen3vl_text"),
+               "qwen3_text": ("qwen3_text", "qwen3_text"), "siglip2_text": ("siglip2", "siglip2_text"),
                "qwen3vl_product": ("qwen3vl", "qwen3vl_product")}
 IMAGE_RRF = {"ensemble_rrf": ("clip_vit_b32", "siglip2_image", "dinov2_image", "qwen3vl_image")}
 JOINT = "qwen3vl_joint"
@@ -299,6 +300,8 @@ class Recommender:
         rows = np.arange(len(self.products))
         s = self._exclude(self.text_scores(text, method), rows, exclude_rows)
         kind = score_kind(method)
+        if attributes is None:
+            attributes = bool(self.cfg.get("text_attributes", True))
         if self._use_attributes(attributes):
             s = rerank_with_attributes(s, attribute_match(text, self.attribute_texts), self.attr_weight)
             kind = "reranked"

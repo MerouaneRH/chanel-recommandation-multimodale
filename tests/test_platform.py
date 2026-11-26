@@ -176,15 +176,20 @@ def test_image_search_can_include_products_without_photo(rec):
     assert rec.search_image(img, k=10, exclude_rows=[row]).results.image_path.notna().all()
     # Products without photo must not crowd out real photos (bug seen in Chrome before the
     # calibration): for categories that mostly have photos, photos still make most results.
-    photos = same = total = 0
-    for cat in ("HANDBAGS", "SUNGLASSES"):
-        for r in rec.examples[rec.examples.category2_code.eq(cat)].index[:3]:
-            res = rec.search_image(load_rgb(rec.products.image_path[r]), k=10, exclude_rows=[r],
-                                   include_no_image=True).results
-            photos += int(res.image_path.notna().sum())
-            same += int(res.category2_code.eq(cat).sum())
-            total += len(res)
-    assert photos / total >= 0.5 and same / total >= 0.8
+    def run(coverage):
+        photos = same = total = 0
+        for cat in ("HANDBAGS", "SUNGLASSES"):
+            for r in rec.examples[rec.examples.category2_code.eq(cat)].index[:3]:
+                res = rec.search_image(load_rgb(rec.products.image_path[r]), k=10, exclude_rows=[r],
+                                       include_no_image=coverage).results
+                photos += int(res.image_path.notna().sum())
+                same += int(res.category2_code.eq(cat).sum())
+                total += len(res)
+        return photos / total, same / total
+    photos, same_cov = run(True)
+    _, same_photos_only = run(False)
+    assert photos >= 0.5                                   # real photos are not crowded out
+    assert same_cov >= same_photos_only - 0.05             # and relevance does not drop
 
 
 @needs_artifacts

@@ -85,11 +85,12 @@ nlp:
 platform:
   k: 10
   image_methods: [clip_vit_b32, siglip2_image, ensemble_rrf, qwen3vl_image, dinov2_image, resnet50_ft, efficientnet_b0, resnet50, hog, color_hsv]
-  text_methods: [hybrid_rrf4, hybrid_v3, qwen3vl_product, qwen3_text, siglip2_text, clip_text, hybrid_rrf3, clip_text+fasttext, mclip_text, fasttext, sbert_multilingual, tfidf_char]
-  combined_text_methods: [hybrid_rrf3, qwen3vl_joint, hybrid_v3, hybrid_rrf4, clip_text+fasttext, clip_text]
-  default_image_method: clip_vit_b32
-  default_text_method: hybrid_rrf4       # text search: best in artifacts/metrics/improvements.json
-  default_combined_text_method: hybrid_rrf3   # combined search: best in improvements.json
+  text_methods: [qwen3vl_text, hybrid_rrf4, hybrid_v3, qwen3vl_product, qwen3_text, siglip2_text, clip_text, hybrid_rrf3, clip_text+fasttext, mclip_text, fasttext, sbert_multilingual, tfidf_char]
+  combined_text_methods: [qwen3vl_joint, hybrid_rrf3, hybrid_v3, hybrid_rrf4, clip_text+fasttext, clip_text]
+  default_image_method: siglip2_image     # wave 3 winner on train queries (models.json)
+  default_text_method: qwen3vl_text       # wave 3 winner (models.json)
+  text_attributes: false                  # the measured winner has no attribute re-ranking
+  default_combined_text_method: qwen3vl_joint   # wave 3 winner: photo + text in one vector, + attributes
   attribute_weight: 4.0        # colour/material re-ranking bonus, chosen on train queries (improvements.json)
   text_variant: text_enriched
   fusion_norm: zscore          # per-query standardisation of each score vector before weighting
