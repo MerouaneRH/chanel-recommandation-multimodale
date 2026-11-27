@@ -52,7 +52,7 @@ def get_recommender() -> Recommender:
 @st.cache_data
 def metrics() -> dict:
     out = {}
-    for name in ("visual", "text", "fusion", "improvements"):
+    for name in ("visual", "text", "fusion", "improvements", "models"):
         f = ROOT / "artifacts" / "metrics" / f"{name}.json"
         out[name] = json.loads(f.read_text()) if f.exists() else {}
     return out
@@ -75,16 +75,22 @@ def default_alpha(image_method: str, text_method: str, attributes: bool) -> floa
 def quality_note(mode: str, image_method: str, text_method: str, attributes: bool = False) -> str:
     m = metrics()
     parts = []
-    if mode in ("image", "combined"):
+    if mode == "image" or (mode == "combined" and text_method != "qwen3vl_joint"):   # joint ignores it
         v = m["visual"].get("methods", {}).get(image_method)
+        w = m["models"].get("image", {}).get(image_method)          # wave 3 (models.json)
         if v:
             parts.append(f"image : P@10 {v['category1_code']['precision@k']:.2f} (univers), "
                          f"{v['category2_code']['precision@k']:.2f} (sous-catégorie)")
+        elif w:
+            parts.append(f"image : P@10 {w['category1_code']:.2f} (univers), {w['category2_code']:.2f} (sous-catégorie)")
     if mode in ("text", "combined"):
         t = m["text"].get("methods", {}).get(f"{text_method}|text_enriched")
         fused = m["fusion"].get("text_fusion", {}).get(text_method)
         imp = improved("text", text_method + ("+attributs" if attributes else ""))
-        if imp:
+        w = m["models"].get("text", {}).get(text_method + ("+attributs" if attributes else ""))
+        if w:
+            parts.append(f"texte : P@10 requêtes libres {w['category1_code']['free']:.2f} (univers)")
+        elif imp:
             parts.append(f"texte : P@10 requêtes libres {imp['category1_code']['free']:.2f} (univers)")
         elif t:
             parts.append(f"texte : P@10 requêtes libres {t['category1_code']['handmade']['precision@k']:.2f} (univers)")
@@ -93,7 +99,11 @@ def quality_note(mode: str, image_method: str, text_method: str, attributes: boo
     if mode == "combined":
         c = m["fusion"].get("combined", {}).get(f"{image_method}|{text_method}|title|zscore")
         ci = improved("combined", f"{image_method} + {text_method}" + (" + attributs" if attributes else ""))
-        if ci:
+        j = m["models"].get("combined", {}).get(text_method + (" + attributs" if attributes else ""))
+        if text_method == "qwen3vl_joint" and j:
+            parts.append(f"combiné : P@10 {j['test']['category']['category1_code']:.2f} (univers), "
+                         f"couleur demandée {j['test']['attribute']['fr']:.2f} (requête en français)")
+        elif ci:
             parts.append(f"combiné : P@10 {ci['test']['category']['category1_code']:.2f} (univers), "
                          f"couleur demandée {ci['test']['attribute']['fr']:.2f} (requête en français)")
         elif c:
@@ -194,7 +204,8 @@ def main() -> None:
 
     with st.sidebar:
         mode = pick("Mode", list(MODES), MODES, widget=st.radio)
-        image_method = pick("Descripteur image", cfg["image_methods"], LABELS, disabled=mode == "text")
+        image_method = pick("Descripteur image", cfg["image_methods"], LABELS, disabled=mode == "text",
+                            index=cfg["image_methods"].index(cfg["default_image_method"]))
         text_default = cfg["default_combined_text_method"] if mode == "combined" else cfg["default_text_method"]
         text_options = cfg["combined_text_methods"] if mode == "combined" else cfg["text_methods"]
         text_method = pick("Descripteur texte", text_options, LABELS,

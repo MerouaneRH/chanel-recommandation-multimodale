@@ -21,8 +21,9 @@ d'un split de test jamais utilisé pour entraîner ou régler. Les chiffres vien
 | 3. Texte | 7 méthodes × 2 textes ; le nom tiré de l'URL améliore toutes les méthodes ; FastText meilleur produit → produit en univers, CLIP texte sur les requêtes libres multilingues | `notebooks/03_text_descriptors.ipynb` |
 | 4. Plateforme | recherche combinée CLIP image + (CLIP texte + FastText), α = 0,7 choisi sur train : P@10 0,951 univers, au-dessus de l'image seule (0,915) et du texte seul (0,937) | `notebooks/04_platform_validation.ipynb` |
 | 5. Améliorations | fusion par rang de 4 encodeurs texte + reclassement par couleur et matière : meilleure recherche par texte et recherche combinée nettement meilleure quand on demande une couleur ; produits sans photo accessibles en option | `artifacts/metrics/improvements.json`, rapport § 6 |
+| 6. Modèles récents | SigLIP 2 en recherche par image (P@10 univers 0,945 contre 0,916 pour CLIP, gain significatif par bootstrap) ; Qwen3-VL-Embedding en texte (score 0,753 contre 0,670 ; requêtes libres en français 0,93) et en combiné, photo + texte dans un seul vecteur (couleur demandée en français 0,50 contre 0,39) | `artifacts/metrics/models.json`, rapport § 7 |
 
-Un rapport de synthèse de 11 pages, en PDF, reprend ces résultats :
+Un rapport de synthèse de 12 pages, en PDF, reprend ces résultats :
 [`reports/rapport_projet_chanel.pdf`](reports/rapport_projet_chanel.pdf). Il est généré par
 `python scripts/build_report.py`, qui lit tous ses chiffres dans les fichiers de métriques.
 
@@ -42,7 +43,7 @@ python -m ipykernel install --sys-prefix --name chanel-idm --display-name "Pytho
 ```
 
 Environ 2 Go de modèles pré-entraînés sont téléchargés depuis Hugging Face et torchvision au
-premier lancement.
+premier lancement ; les modèles de la vague 3 (`src/modern/`) en ajoutent plusieurs Go.
 
 ## Reproduire les résultats
 
@@ -61,6 +62,8 @@ python -m src.evaluation.text_benchmark
 python -m src.evaluation.fusion_benchmark
 python -m src.nlp.extract --methods mclip_text   # vague d'amélioration
 python -m src.evaluation.improvements_benchmark
+python -m src.modern.extract             # vague 3 : SigLIP 2, DINOv2, Qwen3 (≈ 13 min sur MPS, hors téléchargement)
+python -m src.evaluation.models_benchmark
 ```
 
 Les notebooks sont générés et exécutés par des scripts, ce qui les rend relisibles dans git :
@@ -83,13 +86,14 @@ streamlit run app/app.py
 
 Trois modes dans la barre latérale :
 - **Recherche par image** : charger une photo (JPG, PNG, WEBP ; 10 Mo au plus, orientation EXIF des photos de téléphone respectée) ou choisir un produit du catalogue
-  (il est alors exclu de ses propres résultats) ; 10 produits visuellement proches.
+  (il est alors exclu de ses propres résultats) ; 10 produits visuellement proches. Par défaut :
+  SigLIP 2.
 - **Recherche par texte** : une description en allemand, français ou anglais ; 10 produits avec
-  image et description. Par défaut : fusion par rang de TF-IDF caractères, FastText, CLIP texte et
-  CLIP multilingue, puis reclassement par couleur et matière.
-- **Recherche combinée** : une image et un texte (par exemple une couleur) ; le curseur α règle le
-  poids de l'image. Par défaut : CLIP image + fusion par rang de trois encodeurs texte + reclassement
-  par couleur et matière.
+  image et description. Par défaut : Qwen3-VL-Embedding (texte). Option : reclassement des 30
+  premiers par un cross-encodeur (Qwen3-Reranker), environ 1,5 s de plus.
+- **Recherche combinée** : une image et un texte (par exemple une couleur). Par défaut : Qwen3-VL,
+  photo + texte encodés ensemble en un seul vecteur, puis reclassement par couleur et matière. Avec
+  les autres descripteurs texte, le curseur α règle le poids de l'image.
 
 Options de la barre latérale : « Reclassement couleur / matière » (texte et combiné) et « Inclure les
 produits sans photo » (image), qui classe aussi les 524 produits sans photo via les photos des produits
@@ -118,6 +122,7 @@ src/data/                     téléchargement, nettoyage, prétraitement des im
 src/vision/                   descripteurs classiques, deep, fine-tuning, extraction
 src/nlp/                      encodeurs texte et extraction
 src/evaluation/               split, métriques, benchmarks, graphiques de comparaison
+src/modern/                   vague 3 : SigLIP 2, DINOv2, Qwen3-Embedding, Qwen3-VL, reranker
 src/recommendation/           moteur de recherche et fusion des scores
 scripts/                      génération des notebooks
 notebooks/                    analyses exécutées (parties 1 à 4)
@@ -143,3 +148,7 @@ les reconstruisent.
   CLIP texte reste sélectionnable.
 - Le poids du reclassement par attributs (4) est au bord de la grille testée ; une valeur plus forte
   n'a pas été essayée.
+- Les modèles de la vague 3 sont plus lourds : Qwen3-VL-Embedding-2B occupe plusieurs Go de mémoire
+  et le premier appel le charge (quelques secondes). La pertinence « même catégorie » sature ; les
+  gains sont confirmés par un intervalle de confiance bootstrap et par une pertinence plus fine
+  (même ligne de produit), elle aussi approchée.
