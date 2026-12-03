@@ -149,7 +149,7 @@ def show_results(res: pd.DataFrame, mode: str, text_score: str = "cosinus") -> N
                 if isinstance(r.image_path, str):
                     st.image(thumbnail(r.image_path), use_container_width=True)
                 else:
-                    label = "sans photo<br>rapproché par le texte" if mode == "image" else "pas d'image"
+                    label = "sans photo<br>retrouvé par son texte" if mode == "image" else "pas d'image"
                     st.markdown(f'<div class="noimg" style="text-align:center">{label}</div>', unsafe_allow_html=True)
                 name = (r.url_name or r.title_clean or r.product_code)[:60]
                 st.markdown(f'<div class="card-title">{r["rank"]}. {name}</div>', unsafe_allow_html=True)
@@ -170,11 +170,24 @@ def show_results(res: pd.DataFrame, mode: str, text_score: str = "cosinus") -> N
                 elif mode == "text" and text_score != "cosinus":
                     score = f"score fusionné (z) {r.score:+.2f}"
                 elif mode == "image" and not isinstance(r.image_path, str):
-                    score = f"score calibré {r.score:.3f}"
+                    score = f"score recalé {r.score:.3f}"
                 else:
                     score = f"cosinus {r.score:.3f}"
                 st.markdown(f'<div class="card-meta">{r.category2_code} · {price}<br>{desc}<br>{score}</div>',
                             unsafe_allow_html=True)
+
+
+def show_prediction(rec: Recommender, img, exclude) -> None:
+    """Top-3 (univers / sous-catégorie) classes of the query photo."""
+    row = exclude[0] if exclude else None
+    preds = rec.predict_category(img, row=row)
+    lines = [f"{i}. **{c.replace('/', ' / ')}** · score {s:+.2f}" for i, (c, s) in enumerate(preds, 1)]
+    st.markdown("**Catégorie prédite**  \n" + "  \n".join(lines))
+    note = "modèle qui n'a pas vu ce produit (validation croisée)" if row is not None else "photo chargée"
+    st.caption(f"SigLIP 2, classifieur + zero-shot · {note} · score : somme de scores standardisés")
+    if row is not None:
+        truth = f"{rec.products.category1_code[row]} / {rec.products.category2_code[row]}"
+        st.caption(f"Vraie catégorie : {truth}")
 
 
 def image_input(rec: Recommender, key: str):
@@ -211,7 +224,7 @@ def main() -> None:
         text_method = pick("Descripteur texte", text_options, LABELS,
                            index=text_options.index(text_default), disabled=mode == "image",
                            key=f"text_method_{mode}")
-        attributes, include_no_image, cross = False, False, False
+        attributes, include_no_image, cross, show_category = False, False, False, False
         if mode in ("text", "combined"):
             default_attr = rec_default_attributes() and (mode == "combined" or bool(cfg.get("text_attributes", True)))
             attributes = st.checkbox("Reclassement couleur / matière", value=default_attr, key=f"attr_{mode}",
@@ -224,8 +237,15 @@ def main() -> None:
                                      "reclasse. Plus précis, environ 1,5 s de plus par requête.")
         if mode == "image":
             include_no_image = st.checkbox("Inclure les produits sans photo", value=False,
-                                           help="Les 524 produits sans photo sont rapprochés via les photos des "
-                                                "produits au texte le plus proche (descripteurs deep uniquement).")
+                                           help="Les 524 produits sans photo entrent dans la recherche. Avec SigLIP 2, "
+                                                "chacun est représenté par son texte placé dans l'espace des images "
+                                                "(écart de modalité corrigé, scores recalés) : 72 % de la valeur d'une "
+                                                "vraie photo mesurée en validation croisée (notebook 3c). Autres "
+                                                "descripteurs deep : photos des produits au texte le plus proche.")
+            show_category = st.checkbox("Afficher la catégorie prédite", value=True,
+                                        help="SigLIP 2 : classifieur + description des classes en mots (zero-shot), "
+                                             "exactitude 0,857 sur 53 classes en validation croisée (notebook 3c). "
+                                             "Pour un produit du catalogue, prédiction d'un modèle qui ne l'a pas vu.")
         alpha = 0.5
         if mode == "combined" and text_method != "qwen3vl_joint":
             alpha = st.slider("Poids de l'image (α)", 0.0, 1.0, default_alpha(image_method, text_method, attributes), 0.05,
@@ -243,7 +263,12 @@ def main() -> None:
             if img is None:
                 st.info("Chargez une image ou choisissez un produit du catalogue.")
                 return
-            st.image(img, caption="Requête", width=180)
+            left, right = st.columns([1, 3])
+            with left:
+                st.image(img, caption="Requête", width=180)
+            if show_category:
+                with right:
+                    show_prediction(rec, img, exclude)
             out = rec.search_image(img, k=int(k), method=image_method, exclude_rows=exclude,
                                    include_no_image=include_no_image)
         elif mode == "text":

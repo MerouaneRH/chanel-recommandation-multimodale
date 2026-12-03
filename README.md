@@ -107,9 +107,15 @@ Trois modes dans la barre latérale :
   photo + texte encodés ensemble en un seul vecteur, puis reclassement par couleur et matière. Avec
   les autres descripteurs texte, le curseur α règle le poids de l'image.
 
-Options de la barre latérale : « Reclassement couleur / matière » (texte et combiné) et « Inclure les
-produits sans photo » (image), qui classe aussi les 524 produits sans photo via les photos des produits
-au texte le plus proche.
+Options de la barre latérale :
+- « Reclassement couleur / matière » (texte et combiné) ;
+- « Inclure les produits sans photo » (image) : avec SigLIP 2, chacun des 524 produits sans photo est
+  représenté par son texte placé dans l'espace des images (écart de modalité corrigé, scores recalés),
+  72 % de la valeur d'une vraie photo en validation croisée (notebook 3c) ; avec les autres descripteurs
+  deep, par les photos des produits au texte le plus proche ;
+- « Afficher la catégorie prédite » (image) : les 3 classes univers / sous-catégorie les plus probables
+  (SigLIP 2, classifieur + zero-shot, exactitude 0,857). Pour un produit du catalogue, la prédiction vient
+  d'un modèle entraîné sans son pli, et la vraie catégorie est affichée à côté.
 
 Les descripteurs sont modifiables dans la barre latérale ; la qualité mesurée du descripteur choisi
 y est rappelée.

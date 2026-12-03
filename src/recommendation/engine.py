@@ -198,6 +198,23 @@ class Recommender:
         return self._virtual_cal[method]
 
     @cached_property
+    def photo_proxies(self):
+        """SigLIP 2 text substitutes for the products without a photo (cross_modal.py)."""
+        from src.recommendation.cross_modal import PhotoProxies
+        return PhotoProxies(self.image_rows, len(self.products))
+
+    @cached_property
+    def category_predictor(self):
+        from src.recommendation.cross_modal import CategoryPredictor
+        return CategoryPredictor(self.products, self.image_rows)
+
+    def predict_category(self, image: Image.Image, row: int | None = None, top: int = 3) -> list[tuple[str, float]]:
+        """Most likely (univers / sous-catégorie) classes of a photo: classifier + zero-shot,
+        SigLIP 2. A catalogue product (`row`) gets its out-of-fold prediction."""
+        q = None if row is not None else self._image_encoder("siglip2_image")([flatten_on_white(image)])
+        return self.category_predictor.predict(q, row=row, top=top)
+
+    @cached_property
     def missing_rows(self) -> np.ndarray:
         return np.setdiff1d(np.arange(len(self.products)), self.image_rows)
 
@@ -266,11 +283,22 @@ class Recommender:
 
     def search_image(self, image: Image.Image, k: int | None = None, method: str | None = None,
                      exclude_rows=None, include_no_image: bool = False) -> SearchResult:
-        """With include_no_image, the 524 products without a photo are ranked too,
-        through their virtual image embeddings (deep descriptors only)."""
+        """With include_no_image, the 524 products without a photo are ranked too:
+        through SigLIP 2 text substitutes for SigLIP 2 (measured, notebook 3c), through
+        virtual image embeddings for the other deep descriptors."""
         t0 = time.perf_counter()
         method = method or self.image_method
         rows = self.image_rows
+        if include_no_image and method == "siglip2_image":
+            q = self._image_encoder(method)([flatten_on_white(image)])
+            s = cosine_matrix(q, self.image_embeddings(method))[0]
+            s = np.concatenate([s, self.photo_proxies.missing_scores(q, s, exclude_rows)])
+            rows = np.concatenate([self.image_rows, self.photo_proxies.missing])
+            s = self._exclude(s, rows, exclude_rows)
+            top = top_k(s[None, :], k or self.k)[0]
+            res = self._results(rows[top], {"score": s[top]})
+            return SearchResult(res, "image", {"image": method}, 1000 * (time.perf_counter() - t0),
+                                {"include_no_image": True, "no_image": "substitut texte SigLIP 2"})
         s = self.image_scores(image, method)
         if include_no_image and method not in CLASSIC_METHODS and method not in IMAGE_RRF:
             q = self._image_encoder(method)([flatten_on_white(image)])

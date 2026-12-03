@@ -193,6 +193,32 @@ def test_image_search_can_include_products_without_photo(rec):
 
 
 @needs_artifacts
+def test_siglip2_photo_substitutes_reach_products_without_photo(rec):
+    from src.data.images import load_rgb
+    row = int(rec.examples[rec.examples.category1_code.eq("WATCHES")].index[0])
+    out = rec.search_image(load_rgb(rec.products.image_path[row]), k=10, method="siglip2_image",
+                           exclude_rows=[row], include_no_image=True)
+    r = out.results
+    assert out.extra["no_image"] == "substitut texte SigLIP 2"
+    assert row not in r.row.tolist() and r.image_path.isna().any() and r.image_path.notna().any()
+    assert r.category1_code.eq("WATCHES").mean() >= 0.8
+    assert r.score.is_monotonic_decreasing
+
+
+@needs_artifacts
+def test_category_prediction_out_of_fold_and_upload(rec):
+    from src.data.images import load_rgb
+    from src.evaluation.prompts import class_labels
+    row = int(rec.examples[rec.examples.category2_code.eq("SUNGLASSES")].index[0])
+    img = load_rgb(rec.products.image_path[row])
+    oof = rec.predict_category(img, row=row)
+    up = rec.predict_category(img)
+    assert len(oof) == 3 and all(c in class_labels() for c, _ in oof + up)
+    assert oof[0][1] >= oof[1][1] >= oof[2][1]
+    assert oof[0][0].startswith("EYEWEAR/") and up[0][0].startswith("EYEWEAR/")
+
+
+@needs_artifacts
 @pytest.mark.parametrize("method", ["hog", "resnet50_ft"])
 def test_other_image_methods_work(rec, method):
     from src.data.images import load_rgb
@@ -210,6 +236,10 @@ def test_streamlit_app_runs_all_modes():
     assert any("Recommandation multimodale" in t.value for t in at.title)
     # image mode with a catalogue example
     at.radio(key="img_src").set_value("Exemple du catalogue").run()
+    assert not at.exception
+    assert any("produits recommandés" in s.value for s in at.subheader)
+    assert any("Catégorie prédite" in m.value for m in at.markdown)
+    [c for c in at.sidebar.checkbox if c.label.startswith("Inclure")][0].check().run()
     assert not at.exception
     assert any("produits recommandés" in s.value for s in at.subheader)
     # text mode
