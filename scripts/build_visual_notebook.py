@@ -10,6 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from notebook_utils import SETUP, write_and_execute
+from cv_cells import visual_cells
+from visual_readings import READ_CV, READ_RARE, SYNTHESIS, cv_claims_cell
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "notebooks" / "02_visual_descriptors.ipynb"
@@ -159,7 +161,7 @@ display(pair_pct.round(2))"""),
 ("code", """display(f1[["famille", "dim", "ms/image", "ms/requête"]].sort_values("ms/image"))
 print("ms/image : calcul du descripteur sur 904 images déjà décodées (CPU pour les méthodes classiques,"
       " MPS pour le deep, hors chargement du modèle). ms/requête : score contre la galerie + top 10, en numpy.")"""),
-("md", """## Synthèse
+("md", """## Synthèse de la première analyse (split unique)
 
 Les chiffres ci-dessous viennent de `artifacts/metrics/visual.json` ; la cellule suivante vérifie
 chacun d'eux contre ce fichier. « Pertinent » veut dire « même catégorie », pas « jugé similaire
@@ -254,6 +256,9 @@ claims = {
 bad = {k: (got, want) for k, (got, want) in claims.items() if got != want}
 print(f"{len(claims) - len(bad)} / {len(claims)} chiffres vérifiés")
 assert not bad, bad"""),
+*visual_cells(READ_CV, READ_RARE),
+("md", SYNTHESIS),
+("code", cv_claims_cell()),
 ]
 
 

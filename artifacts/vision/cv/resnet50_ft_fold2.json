@@ -1,0 +1,12 @@
+{
+  "method": "resnet50_ft_fold2",
+  "fold": 2,
+  "family": "deep",
+  "n": 904,
+  "dim": 2048,
+  "extract_seconds": 6.23,
+  "ms_per_image": 6.89,
+  "train_seconds": 100.8,
+  "device": "mps",
+  "input_hash": "a6b6d17802c6ca5a"
+}

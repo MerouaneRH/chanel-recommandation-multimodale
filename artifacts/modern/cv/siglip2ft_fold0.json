@@ -1,0 +1,47 @@
+{
+  "fold": 0,
+  "n_train_pairs": 721,
+  "config": {
+    "epochs": 6,
+    "batch_size": 32,
+    "lr": 2e-05,
+    "lr_heads": 0.0001,
+    "unfreeze": 2,
+    "weight_decay": 0.01
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 1.7744,
+      "seconds": 20.2
+    },
+    {
+      "epoch": 2,
+      "loss": 1.2694,
+      "seconds": 40.0
+    },
+    {
+      "epoch": 3,
+      "loss": 1.1116,
+      "seconds": 59.4
+    },
+    {
+      "epoch": 4,
+      "loss": 0.7748,
+      "seconds": 78.9
+    },
+    {
+      "epoch": 5,
+      "loss": 0.7042,
+      "seconds": 98.9
+    },
+    {
+      "epoch": 6,
+      "loss": 0.5879,
+      "seconds": 118.2
+    }
+  ],
+  "train_seconds": 118.2,
+  "encode_seconds": 19.2,
+  "trainable_millions": 36.0
+}

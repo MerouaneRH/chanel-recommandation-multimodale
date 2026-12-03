@@ -1,0 +1,393 @@
+{
+  "git_sha": "e5e63b05dd71ba6fe02078d3c23406a450b5f085",
+  "git_dirty": true,
+  "created": "2026-12-03T21:37:13+00:00",
+  "protocol": {
+    "classes": 53,
+    "image_queries": 706,
+    "text_queries": 1382,
+    "shots": [
+      1,
+      2,
+      5
+    ],
+    "draws": 5,
+    "folds": 5,
+    "bins": "class size in the image gallery (text: catalogue): rare <= 10, moyenne 11-50, fréquente > 50",
+    "hybrid": "0.5 z(zero-shot) + 0.5 z(prototype), weight fixed before measuring",
+    "linear": "logistic regression C=10 on all photos of the other folds"
+  },
+  "image": {
+    "CLIP ViT-B/32": {
+      "zero-shot": {
+        "accuracy": 0.5198300283286119,
+        "balanced_accuracy": 0.42386971619931646,
+        "n_classes": 41,
+        "bins": {
+          "fréquente": 0.5204460966542751,
+          "moyenne": 0.5568513119533528,
+          "rare": 0.3829787234042553
+        },
+        "n": 706
+      },
+      "linear": {
+        "accuracy": 0.7634560906515581,
+        "balanced_accuracy": 0.3870912790226152,
+        "n_classes": 41,
+        "bins": {
+          "fréquente": 1.0,
+          "moyenne": 0.7317784256559767,
+          "rare": 0.20212765957446807
+        },
+        "n": 706
+      },
+      "linear (classes pondérées)": {
+        "accuracy": 0.7620396600566572,
+        "balanced_accuracy": 0.47910859872974604,
+        "n_classes": 41,
+        "bins": {
+          "fréquente": 0.9479553903345725,
+          "moyenne": 0.6997084548104956,
+          "rare": 0.4574468085106383
+        },
+        "n": 706
+      },
+      "linear + zero-shot": {
+        "accuracy": 0.7719546742209632,
+        "balanced_accuracy": 0.49602208389982483,
+        "n_classes": 41,
+        "bins": {
+          "fréquente": 0.9516728624535316,
+          "moyenne": 0.7084548104956269,
+          "rare": 0.48936170212765956
+        },
+        "n": 706
+      },
+      "1-shot prototype": {
+        "accuracy": 0.44617563739376764,
+        "balanced_accuracy": 0.3166755676030293,
+        "accuracy_std_draws": 0.020388729989174598,
+        "bins": {
+          "fréquente": 0.5754646840148699,
+          "moyenne": 0.3749271137026239,
+          "rare": 0.3361702127659575
+        },
+        "n": 706
+      },
+      "2-shot prototype": {
+        "accuracy": 0.5337110481586402,
+        "balanced_accuracy": 0.3831809682359309,
+        "accuracy_std_draws": 0.023142932878753655,
+        "bins": {
+          "fréquente": 0.6602230483271374,
+          "moyenne": 0.46530612244897956,
+          "rare": 0.4212765957446809
+        },
+        "n": 706
+      },
+      "5-shot prototype": {
+        "accuracy": 0.6237960339943343,
+        "balanced_accuracy": 0.41294058507547504,
+        "accuracy_std_draws": 0.006309081430968867,
+        "bins": {
+          "fréquente": 0.7992565055762082,
+          "moyenne": 0.5376093294460641,
+          "rare": 0.43617021276595735
+        },
+        "n": 706
+      },
+      "1-shot hybride": {
+        "accuracy": 0.5773371104815863,
+        "balanced_accuracy": 0.417167704206863,
+        "accuracy_std_draws": 0.018994962735682974,
+        "bins": {
+          "fréquente": 0.6810408921933085,
+          "moyenne": 0.5358600583090379,
+          "rare": 0.4319148936170213
+        },
+        "n": 706
+      },
+      "2-shot hybride": {
+        "accuracy": 0.6379603399433428,
+        "balanced_accuracy": 0.4767750902767318,
+        "accuracy_std_draws": 0.020341442573389528,
+        "bins": {
+          "fréquente": 0.7286245353159851,
+          "moyenne": 0.6110787172011662,
+          "rare": 0.47659574468085103
+        },
+        "n": 706
+      },
+      "5-shot hybride": {
+        "accuracy": 0.6776203966005666,
+        "balanced_accuracy": 0.47401791405383176,
+        "accuracy_std_draws": 0.007789080501341353,
+        "bins": {
+          "fréquente": 0.78364312267658,
+          "moyenne": 0.6507288629737609,
+          "rare": 0.4723404255319149
+        },
+        "n": 706
+      }
+    },
+    "SigLIP 2": {
+      "zero-shot": {
+        "accuracy": 0.5779036827195467,
+        "balanced_accuracy": 0.5740158021072571,
+        "n_classes": 41,
+        "bins": {
+          "fréquente": 0.5204460966542751,
+          "moyenne": 0.6151603498542274,
+          "rare": 0.6063829787234043
+        },
+        "n": 706
+      },
+      "linear": {
+        "accuracy": 0.8371104815864022,
+        "balanced_accuracy": 0.4815887973814803,
+        "n_classes": 41,
+        "bins": {
+          "fréquente": 1.0,
+          "moyenne": 0.8454810495626822,
+          "rare": 0.3404255319148936
+        },
+        "n": 706
+      },
+      "linear (classes pondérées)": {
+        "accuracy": 0.8441926345609065,
+        "balanced_accuracy": 0.5392706902604535,
+        "n_classes": 41,
+        "bins": {
+          "fréquente": 0.9814126394052045,
+          "moyenne": 0.8338192419825073,
+          "rare": 0.48936170212765956
+        },
+        "n": 706
+      },
+      "linear + zero-shot": {
+        "accuracy": 0.8569405099150141,
+        "balanced_accuracy": 0.5787652591121274,
+        "n_classes": 41,
+        "bins": {
+          "fréquente": 0.9776951672862454,
+          "moyenne": 0.8367346938775511,
+          "rare": 0.5851063829787234
+        },
+        "n": 706
+      },
+      "1-shot prototype": {
+        "accuracy": 0.4864022662889519,
+        "balanced_accuracy": 0.3695963716162659,
+        "accuracy_std_draws": 0.018803883031474313,
+        "bins": {
+          "fréquente": 0.5494423791821561,
+          "moyenne": 0.4577259475218659,
+          "rare": 0.41063829787234035
+        },
+        "n": 706
+      },
+      "2-shot prototype": {
+        "accuracy": 0.6189801699716714,
+        "balanced_accuracy": 0.44151560243633864,
+        "accuracy_std_draws": 0.0235996210761003,
+        "bins": {
+          "fréquente": 0.728624535315985,
+          "moyenne": 0.5708454810495627,
+          "rare": 0.48085106382978726
+        },
+        "n": 706
+      },
+      "5-shot prototype": {
+        "accuracy": 0.7178470254957506,
+        "balanced_accuracy": 0.5034516806135662,
+        "accuracy_std_draws": 0.014648933114841785,
+        "bins": {
+          "fréquente": 0.8327137546468402,
+          "moyenne": 0.6763848396501457,
+          "rare": 0.5404255319148936
+        },
+        "n": 706
+      },
+      "1-shot hybride": {
+        "accuracy": 0.671671388101983,
+        "balanced_accuracy": 0.5519073940230502,
+        "accuracy_std_draws": 0.02015914660017812,
+        "bins": {
+          "fréquente": 0.7122676579925651,
+          "moyenne": 0.6594752186588921,
+          "rare": 0.6
+        },
+        "n": 706
+      },
+      "2-shot hybride": {
+        "accuracy": 0.7427762039660056,
+        "balanced_accuracy": 0.5864830657983089,
+        "accuracy_std_draws": 0.021473760519260303,
+        "bins": {
+          "fréquente": 0.8022304832713754,
+          "moyenne": 0.7206997084548105,
+          "rare": 0.6531914893617021
+        },
+        "n": 706
+      },
+      "5-shot hybride": {
+        "accuracy": 0.7906515580736545,
+        "balanced_accuracy": 0.5845269165577123,
+        "accuracy_std_draws": 0.007019553367344965,
+        "bins": {
+          "fréquente": 0.8877323420074349,
+          "moyenne": 0.7620991253644315,
+          "rare": 0.6170212765957446
+        },
+        "n": 706
+      }
+    },
+    "SigLIP 2 fine-tuné": {
+      "zero-shot": {
+        "accuracy": 0.6104815864022662,
+        "balanced_accuracy": 0.623995525463943,
+        "n_classes": 41,
+        "bins": {
+          "fréquente": 0.5464684014869888,
+          "moyenne": 0.6472303206997084,
+          "rare": 0.6595744680851063
+        },
+        "n": 706
+      },
+      "linear": {
+        "accuracy": 0.839943342776204,
+        "balanced_accuracy": 0.4877610022011042,
+        "n_classes": 41,
+        "bins": {
+          "fréquente": 0.9962825278810409,
+          "moyenne": 0.8483965014577259,
+          "rare": 0.3617021276595745
+        },
+        "n": 706
+      },
+      "linear (classes pondérées)": {
+        "accuracy": 0.8456090651558074,
+        "balanced_accuracy": 0.5575866775149692,
+        "n_classes": 41,
+        "bins": {
+          "fréquente": 0.9739776951672863,
+          "moyenne": 0.8250728862973761,
+          "rare": 0.5531914893617021
+        },
+        "n": 706
+      },
+      "linear + zero-shot": {
+        "accuracy": 0.8569405099150141,
+        "balanced_accuracy": 0.5983783752365491,
+        "n_classes": 41,
+        "bins": {
+          "fréquente": 0.9405204460966543,
+          "moyenne": 0.8571428571428571,
+          "rare": 0.6170212765957447
+        },
+        "n": 706
+      },
+      "1-shot prototype": {
+        "accuracy": 0.48640226628895195,
+        "balanced_accuracy": 0.38010591411073147,
+        "accuracy_std_draws": 0.029854110034419786,
+        "bins": {
+          "fréquente": 0.5092936802973977,
+          "moyenne": 0.4816326530612245,
+          "rare": 0.4382978723404255
+        },
+        "n": 706
+      },
+      "2-shot prototype": {
+        "accuracy": 0.6169971671388101,
+        "balanced_accuracy": 0.4641870136314557,
+        "accuracy_std_draws": 0.031502129732890606,
+        "bins": {
+          "fréquente": 0.683271375464684,
+          "moyenne": 0.5877551020408164,
+          "rare": 0.5340425531914894
+        },
+        "n": 706
+      },
+      "5-shot prototype": {
+        "accuracy": 0.7155807365439093,
+        "balanced_accuracy": 0.5168352519096421,
+        "accuracy_std_draws": 0.008131841413261955,
+        "bins": {
+          "fréquente": 0.787360594795539,
+          "moyenne": 0.6962099125364432,
+          "rare": 0.5808510638297872
+        },
+        "n": 706
+      },
+      "1-shot hybride": {
+        "accuracy": 0.6325779036827195,
+        "balanced_accuracy": 0.5248044430528086,
+        "accuracy_std_draws": 0.01882520988763303,
+        "bins": {
+          "fréquente": 0.62453531598513,
+          "moyenne": 0.6448979591836734,
+          "rare": 0.6106382978723405
+        },
+        "n": 706
+      },
+      "2-shot hybride": {
+        "accuracy": 0.6827195467422096,
+        "balanced_accuracy": 0.5605412558693355,
+        "accuracy_std_draws": 0.010135152305948055,
+        "bins": {
+          "fréquente": 0.670631970260223,
+          "moyenne": 0.7026239067055394,
+          "rare": 0.6446808510638299
+        },
+        "n": 706
+      },
+      "5-shot hybride": {
+        "accuracy": 0.7365439093484419,
+        "balanced_accuracy": 0.5727316626690794,
+        "accuracy_std_draws": 0.004296246710510818,
+        "bins": {
+          "fréquente": 0.7271375464684015,
+          "moyenne": 0.7731778425655977,
+          "rare": 0.6297872340425531
+        },
+        "n": 706
+      }
+    }
+  },
+  "text_zero_shot": {
+    "CLIP ViT-B/32": {
+      "accuracy": 0.4507959479015919,
+      "balanced_accuracy": 0.331624705007148,
+      "n_classes": 53,
+      "bins": {
+        "fréquente": 0.5340768277571252,
+        "moyenne": 0.3509933774834437,
+        "rare": 0.27049180327868855
+      },
+      "n": 1382
+    },
+    "SigLIP 2": {
+      "accuracy": 0.6649782923299565,
+      "balanced_accuracy": 0.5488772061749151,
+      "n_classes": 53,
+      "bins": {
+        "fréquente": 0.6604708798017348,
+        "moyenne": 0.7240618101545254,
+        "rare": 0.47540983606557374
+      },
+      "n": 1382
+    },
+    "SigLIP 2 fine-tuné": {
+      "accuracy": 0.7011577424023154,
+      "balanced_accuracy": 0.5643275563006706,
+      "n_classes": 53,
+      "bins": {
+        "fréquente": 0.6964064436183395,
+        "moyenne": 0.7726269315673289,
+        "rare": 0.4672131147540984
+      },
+      "n": 1382
+    }
+  }
+}

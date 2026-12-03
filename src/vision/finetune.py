@@ -12,12 +12,18 @@
 Outputs in artifacts/vision/: resnet50_ft.pt (weights), resnet50_ft.npy/.json
 (embeddings), resnet50_ft_history.json (loss and accuracy per epoch).
 
+Cross-validation (--cv): one model per fold of src/evaluation/cv.py, trained
+on the images of the other folds; the embeddings of fold k come from the model
+that never saw fold k. Outputs in artifacts/vision/cv/.
+
 Usage:
-    python -m src.vision.finetune
+    python -m src.vision.finetune          # single split (train / test)
+    python -m src.vision.finetune --cv     # one model per fold
 """
 from __future__ import annotations
 
 import json
+import sys
 import time
 
 import numpy as np
@@ -28,6 +34,7 @@ from torch import nn
 
 from src.config import load_config, path
 from src.data.images import augment, load_rgb, normalize, resize
+from src.evaluation.cv import fold_of
 from src.evaluation.split import load_split
 from src.vision.deep import build_extractor, encode_images, get_device
 from src.vision.extract import artifacts_dir, image_index, input_hash
@@ -82,7 +89,14 @@ def evaluate_acc(model, images, y, device, bs) -> float:
     return correct / max(len(images), 1)
 
 
-def train() -> dict:
+def cv_dir():
+    d = artifacts_dir() / "cv"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def train(fold: int | None = None) -> dict:
+    """Fine-tune on the train split (fold None) or on every fold but `fold`."""
     cfg = load_config()
     ft = cfg["vision"]["finetune"]
     bs = cfg["vision"]["batch_size"]
@@ -93,8 +107,12 @@ def train() -> dict:
     idx = image_index()
     products = pd.read_parquet(path("products"))
     meta = products.loc[idx.row].reset_index(drop=True)
-    split = meta.product_code.map(load_split())
-    is_train = split.eq("train").to_numpy()
+    if fold is None:
+        is_train = meta.product_code.map(load_split()).eq("train").to_numpy()
+        out, name = artifacts_dir(), NAME
+    else:
+        is_train = fold_of(meta.product_code) != fold
+        out, name = cv_dir(), f"{NAME}_fold{fold}"
     labels = make_labels(meta, is_train, ft["min_class_size"])
     classes = sorted(labels[is_train].unique())
     cls_id = {c: i for i, c in enumerate(classes)}
@@ -137,10 +155,10 @@ def train() -> dict:
         history.append(rec)
         print(rec)
 
-    out = artifacts_dir()
     state = {k: v.cpu() for k, v in model.state_dict().items() if not k.startswith("fc.")}
-    torch.save(state, out / f"{NAME}.pt")
-    (out / f"{NAME}_history.json").write_text(json.dumps(
+    if fold is None:
+        torch.save(state, out / f"{NAME}.pt")
+    (out / f"{name}_history.json").write_text(json.dumps(
         {"classes": classes, "n_train": int(len(tr)), "n_test": int(len(te)),
          "test_unseen_label": int((~is_train & (y_all < 0)).sum()), "history": history}, indent=2))
 
@@ -148,15 +166,19 @@ def train() -> dict:
     ext = build_extractor("resnet50", device, state_dict=state)
     feats = encode_images(ext, images)
     seconds = time.perf_counter() - t1
-    np.save(out / f"{NAME}.npy", feats)
-    meta_json = {"method": NAME, "family": "deep", "n": int(feats.shape[0]),
+    np.save(out / f"{name}.npy", feats)
+    meta_json = {"method": name, "fold": fold, "family": "deep", "n": int(feats.shape[0]),
                  "dim": int(feats.shape[1]), "extract_seconds": round(seconds, 2),
                  "ms_per_image": round(1000 * seconds / len(images), 2),
                  "train_seconds": history[-1]["seconds"], "device": str(device),
                  "input_hash": input_hash(NAME, idx.image_path.tolist())}
-    (out / f"{NAME}.json").write_text(json.dumps(meta_json, indent=2))
+    (out / f"{name}.json").write_text(json.dumps(meta_json, indent=2))
     return meta_json
 
 
 if __name__ == "__main__":
-    print(train())
+    if "--cv" in sys.argv:
+        for k in range(load_config()["cv"]["n_splits"]):
+            print(train(fold=k))
+    else:
+        print(train())

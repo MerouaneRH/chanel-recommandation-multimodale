@@ -17,13 +17,13 @@ pytest>=8.0
 # Part 2 — visual descriptors
 torch>=2.4
 torchvision>=0.19
-transformers>=4.44
+transformers>=5.22   # SigLIP 2 and Qwen3-VL (tested with 5.22.1)
 scikit-image>=0.24
 scikit-learn>=1.5
 tqdm>=4.66
 # Part 3 — text descriptors
 gensim>=4.3
-sentence-transformers>=3.0
+sentence-transformers>=6.2   # Qwen3-Embedding, Qwen3-VL-Embedding (tested with 6.2.0)
 # Part 4 — platform
 streamlit>=1.38
 # Rapport PDF

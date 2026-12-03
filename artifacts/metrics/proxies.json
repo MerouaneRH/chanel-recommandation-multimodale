@@ -1,0 +1,177 @@
+{
+  "git_sha": "e5e63b05dd71ba6fe02078d3c23406a450b5f085",
+  "git_dirty": true,
+  "created": "2026-12-03T21:37:19+00:00",
+  "protocol": {
+    "relevance": "same category2_code (as in the retrieval benchmarks)",
+    "fine_tuned": "real use only (in the simulation its queries would be training pairs)",
+    "simulation": "photos of fold f hidden, queries = photos of the other folds, gallery = 904 products with a photo",
+    "fitting": "gap shift and calibration fitted on products outside the evaluated fold"
+  },
+  "simulation": {
+    "CLIP ViT-B/32": {
+      "aucun substitut": {
+        "precision@k": 0.6458923512747875,
+        "r_prec": 0.49878847171999247,
+        "share_top10_hidden": 0.0,
+        "gap_closed": 0.0
+      },
+      "texte brut": {
+        "precision@k": 0.6458923512747875,
+        "r_prec": 0.49878847171999247,
+        "share_top10_hidden": 0.0,
+        "gap_closed": 0.0
+      },
+      "texte, écart corrigé": {
+        "precision@k": 0.6458923512747875,
+        "r_prec": 0.5041808937010774,
+        "share_top10_hidden": 7.12405239953056e-05,
+        "gap_closed": 0.08455384614742052
+      },
+      "texte, écart corrigé + calibré": {
+        "precision@k": 0.6446883852691218,
+        "r_prec": 0.5169085119853777,
+        "share_top10_hidden": 0.02321678183008078,
+        "gap_closed": 0.28412448101403587
+      },
+      "vraie photo": {
+        "precision@k": 0.6634560906515581,
+        "r_prec": 0.5625634769596504,
+        "share_top10_hidden": 0.1880538589968248,
+        "gap_closed": 1.0
+      },
+      "share_gallery_hidden": 0.2
+    },
+    "SigLIP 2": {
+      "aucun substitut": {
+        "precision@k": 0.6879603399433427,
+        "r_prec": 0.5302877355203763,
+        "share_top10_hidden": 0.0,
+        "gap_closed": 0.0
+      },
+      "texte brut": {
+        "precision@k": 0.6879603399433427,
+        "r_prec": 0.5302877355203763,
+        "share_top10_hidden": 0.0,
+        "gap_closed": 0.0
+      },
+      "texte, écart corrigé": {
+        "precision@k": 0.6907577903682719,
+        "r_prec": 0.5613070274804814,
+        "share_top10_hidden": 0.012108800239140901,
+        "gap_closed": 0.49267806751826015
+      },
+      "texte, écart corrigé + calibré": {
+        "precision@k": 0.7018413597733711,
+        "r_prec": 0.575646664004463,
+        "share_top10_hidden": 0.24118799726784163,
+        "gap_closed": 0.7204338918818778
+      },
+      "vraie photo": {
+        "precision@k": 0.7041076487252125,
+        "r_prec": 0.5932483055257692,
+        "share_top10_hidden": 0.18618093932997098,
+        "gap_closed": 1.0
+      },
+      "share_gallery_hidden": 0.2
+    }
+  },
+  "catalogue": {
+    "CLIP ViT-B/32": {
+      "n_without_photo": 524,
+      "share_gallery_without_photo": 0.36694677871148457,
+      "sans substitut": {
+        "precision@k": 0.6634560906515581,
+        "r_prec": 0.49052941299276576,
+        "share_top10_without_photo": 0.0,
+        "by_category1_r_prec": {
+          "EYEWEAR": 0.6767126682629915,
+          "FASHION": 0.6171253222472233,
+          "FRAGRANCE": 0.201351644779816,
+          "JEWELRY": 0.2432530653867267,
+          "MAKEUP": 0.3705625,
+          "SKINCARE": 0.16251110200177632,
+          "WATCHES": 0.20763885088919293
+        }
+      },
+      "avec substitut": {
+        "precision@k": 0.6525495750708216,
+        "r_prec": 0.4791722870686703,
+        "share_top10_without_photo": 0.03986069168678512,
+        "by_category1_r_prec": {
+          "EYEWEAR": 0.6850929948395308,
+          "FASHION": 0.5431599472274845,
+          "FRAGRANCE": 0.24176122058363383,
+          "JEWELRY": 0.25229616876083266,
+          "MAKEUP": 0.38105514705882354,
+          "SKINCARE": 0.16436428229828515,
+          "WATCHES": 0.5611162790697675
+        }
+      }
+    },
+    "SigLIP 2": {
+      "n_without_photo": 524,
+      "share_gallery_without_photo": 0.36694677871148457,
+      "sans substitut": {
+        "precision@k": 0.7041076487252124,
+        "r_prec": 0.5042480455319303,
+        "share_top10_without_photo": 0.0,
+        "by_category1_r_prec": {
+          "EYEWEAR": 0.62358323614147,
+          "FASHION": 0.6152387180518327,
+          "FRAGRANCE": 0.28175393183920694,
+          "JEWELRY": 0.32820154881654423,
+          "MAKEUP": 0.43798161764705884,
+          "SKINCARE": 0.1867783698845392,
+          "WATCHES": 0.24908891928864565
+        }
+      },
+      "avec substitut": {
+        "precision@k": 0.7053824362606232,
+        "r_prec": 0.5339801731273075,
+        "share_top10_without_photo": 0.3340608684151789,
+        "by_category1_r_prec": {
+          "EYEWEAR": 0.6325765193510768,
+          "FASHION": 0.5852304968496908,
+          "FRAGRANCE": 0.4354255306546439,
+          "JEWELRY": 0.4085207671653821,
+          "MAKEUP": 0.4995661764705882,
+          "SKINCARE": 0.19913575186172025,
+          "WATCHES": 0.5669001367989055
+        }
+      }
+    },
+    "SigLIP 2 fine-tuné": {
+      "n_without_photo": 524,
+      "share_gallery_without_photo": 0.36694677871148457,
+      "sans substitut": {
+        "precision@k": 0.708073654390935,
+        "r_prec": 0.4980118483242203,
+        "share_top10_without_photo": 0.0,
+        "by_category1_r_prec": {
+          "EYEWEAR": 0.6177229178646175,
+          "FASHION": 0.6103465119490248,
+          "FRAGRANCE": 0.2771936246020527,
+          "JEWELRY": 0.29594949683296007,
+          "MAKEUP": 0.4423529411764706,
+          "SKINCARE": 0.16841053494568556,
+          "WATCHES": 0.25001915184678525
+        }
+      },
+      "avec substitut": {
+        "precision@k": 0.7055240793201133,
+        "r_prec": 0.5398486084186754,
+        "share_top10_without_photo": 0.1872774574747151,
+        "by_category1_r_prec": {
+          "EYEWEAR": 0.629776462736279,
+          "FASHION": 0.6014588195811782,
+          "FRAGRANCE": 0.42895916820603675,
+          "JEWELRY": 0.3976846193552449,
+          "MAKEUP": 0.5143492647058824,
+          "SKINCARE": 0.1966984354717497,
+          "WATCHES": 0.5459808481532149
+        }
+      }
+    }
+  }
+}

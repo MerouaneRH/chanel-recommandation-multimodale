@@ -24,3 +24,6 @@ artifacts/**
 
 # OS
 .DS_Store
+
+# Deposit archives (scripts/build_deposit.py)
+dist/

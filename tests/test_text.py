@@ -104,7 +104,8 @@ def test_handmade_queries_use_existing_labels():
 def test_text_artifacts(method, variant):
     from src.nlp.extract import load_text_embeddings, variant_dir
     meta_file = variant_dir(variant) / f"{method}.json"
-    if not meta_file.exists():
+    # the .json metadata is versioned, the embeddings are not: check both
+    if not meta_file.exists() or not any((variant_dir(variant) / f"{method}{ext}").exists() for ext in (".npy", ".npz")):
         pytest.skip("run python -m src.nlp.extract first")
     meta = json.loads(meta_file.read_text())
     X = load_text_embeddings(method, variant)

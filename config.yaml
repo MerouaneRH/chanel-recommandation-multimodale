@@ -39,6 +39,10 @@ split:
   test_size: 0.3          # share of products held out as queries (stratified on category1_code)
   path: data/processed/split.csv
 
+cv:
+  n_splits: 5             # grouped, stratified K-fold (src/evaluation/cv.py)
+  path: data/processed/folds.csv
+
 vision:
   artifacts: artifacts/vision
   batch_size: 32

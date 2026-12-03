@@ -1,0 +1,158 @@
+{
+  "git_sha": "e5e63b05dd71ba6fe02078d3c23406a450b5f085",
+  "git_dirty": true,
+  "created": "2026-12-03T21:42:35+00:00",
+  "protocol": {
+    "gate": "logistic regression on 8 label-free score statistics, trained on the other folds",
+    "autoencoder": "SigLIP 2 image + Qwen3-VL text, code 256, modality dropout 0.3, 300 epochs, trained on the other folds (photo-less products as text-only examples)",
+    "catalogue": "1 428 products, queries = products with a photo, relevance = category2_code",
+    "late_fusion_reference": "alpha 0.3, photo-less items get their calibrated text score"
+  },
+  "gated": {
+    "clip_vit_b32 + clip_text": {
+      "alpha_per_fold": {
+        "0": 0.5,
+        "1": 0.5,
+        "2": 0.5,
+        "3": 0.6,
+        "4": 0.6
+      },
+      "gate_mean": 0.4244922115769229,
+      "gate_std": 0.2182951437255777,
+      "category1_code": {
+        "image": 0.913172804532578,
+        "texte": 0.8919263456090653,
+        "alpha fixe": 0.9396600566572237,
+        "porte (gated)": 0.9403682719546743,
+        "oracle": 0.959915014164306,
+        "gated_vs_fixed": {
+          "gain": 0.0007082152974504255,
+          "ci95": [
+            -0.0036421044391454094,
+            0.004826964974023795
+          ],
+          "significant": false
+        }
+      },
+      "category2_code": {
+        "image": 0.6634560906515581,
+        "texte": 0.6773371104815864,
+        "alpha fixe": 0.7543909348441925,
+        "porte (gated)": 0.7549575070821529,
+        "oracle": 0.7600566572237959,
+        "gated_vs_fixed": {
+          "gain": 0.0005665722379603411,
+          "ci95": [
+            -0.004484442207376223,
+            0.005767366710895862
+          ],
+          "significant": false
+        }
+      },
+      "line": {
+        "image": 0.1464589235127479,
+        "texte": 0.24504249291784702,
+        "alpha fixe": 0.23611898016997165,
+        "porte (gated)": 0.23951841359773374,
+        "oracle": 0.26118980169971673,
+        "gated_vs_fixed": {
+          "gain": 0.00339943342776204,
+          "ci95": [
+            -0.002083401238591917,
+            0.009217267552182159
+          ],
+          "significant": false
+        }
+      }
+    },
+    "siglip2_image + qwen3vl_text": {
+      "alpha_per_fold": {
+        "0": 0.3,
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.3,
+        "4": 0.4
+      },
+      "gate_mean": 0.3431291852167128,
+      "gate_std": 0.08961147987442968,
+      "category1_code": {
+        "image": 0.9518413597733711,
+        "texte": 0.9668555240793202,
+        "alpha fixe": 0.9706798866855524,
+        "porte (gated)": 0.9689801699716712,
+        "oracle": 0.9807365439093486,
+        "gated_vs_fixed": {
+          "gain": -0.0016997167138810194,
+          "ci95": [
+            -0.004121254484068368,
+            0.0004099636079178281
+          ],
+          "significant": false
+        }
+      },
+      "category2_code": {
+        "image": 0.7041076487252125,
+        "texte": 0.7698300283286119,
+        "alpha fixe": 0.7885269121813032,
+        "porte (gated)": 0.7885269121813032,
+        "oracle": 0.8113314447592067,
+        "gated_vs_fixed": {
+          "gain": -3.9313846481060786e-20,
+          "ci95": [
+            -0.0029592422502870276,
+            0.0029946209942320065
+          ],
+          "significant": false
+        }
+      },
+      "line": {
+        "image": 0.18696883852691218,
+        "texte": 0.33385269121813027,
+        "alpha fixe": 0.3177053824362606,
+        "porte (gated)": 0.3211048158640226,
+        "oracle": 0.3412181303116147,
+        "gated_vs_fixed": {
+          "gain": 0.0033994334277620388,
+          "ci95": [
+            0.0003025150718040282,
+            0.006368629371889286
+          ],
+          "significant": true
+        }
+      }
+    }
+  },
+  "autoencoder": {
+    "fusion tardive z-score (référence)": {
+      "precision@k": 0.8107648725212466,
+      "r_prec": 0.6577577112959357,
+      "share_top10_without_photo": 0.2729771706118915
+    },
+    "code joint de l'autoencodeur": {
+      "precision@k": 0.8028328611898017,
+      "r_prec": 0.6180404032509773,
+      "share_top10_without_photo": 0.16584142212057573,
+      "vs_late_r_prec": {
+        "gain": -0.03971730804495851,
+        "ci95": [
+          -0.04893341264284889,
+          -0.029734447447568133
+        ],
+        "significant": true
+      }
+    },
+    "image seule, photo manquante traduite du texte": {
+      "precision@k": 0.7181303116147308,
+      "r_prec": 0.5333436425403036,
+      "share_top10_without_photo": 0.3851850324035868,
+      "vs_late_r_prec": {
+        "gain": -0.12441406875563214,
+        "ci95": [
+          -0.14282193287536327,
+          -0.10533014059430279
+        ],
+        "significant": true
+      }
+    }
+  }
+}

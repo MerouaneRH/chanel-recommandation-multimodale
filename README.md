@@ -22,6 +22,8 @@ d'un split de test jamais utilisé pour entraîner ou régler. Les chiffres vien
 | 4. Plateforme | recherche combinée CLIP image + (CLIP texte + FastText), α = 0,7 choisi sur train : P@10 0,951 univers, au-dessus de l'image seule (0,915) et du texte seul (0,937) | `notebooks/04_platform_validation.ipynb` |
 | 5. Améliorations | fusion par rang de 4 encodeurs texte + reclassement par couleur et matière : meilleure recherche par texte et recherche combinée nettement meilleure quand on demande une couleur ; produits sans photo accessibles en option | `artifacts/metrics/improvements.json`, rapport § 6 |
 | 6. Modèles récents | SigLIP 2 en recherche par image (P@10 univers 0,945 contre 0,916 pour CLIP, gain significatif par bootstrap) ; Qwen3-VL-Embedding en texte (score 0,753 contre 0,670 ; requêtes libres en français 0,93) et en combiné, photo + texte dans un seul vecteur (couleur demandée en français 0,50 contre 0,39) | `artifacts/metrics/models.json`, rapport § 7 |
+| 7. Validation croisée | 5 plis groupés (aucun quasi-doublon des deux côtés), mesures adaptées au déséquilibre (précision normalisée, macro, classes rares), analyse des images manquantes (non aléatoires : χ², V de Cramér 0,55) ; la fusion image + texte gagne en sous-catégorie pour les 5 paires testées (jusqu'à +0,077, IC 95 % hors de 0), surtout sur les classes rares, et rend accessibles les 524 produits sans photo | `artifacts/metrics/cv.json`, `cv_fusion.json`, notebook `03b_fusion_multimodale.ipynb` |
+| 8. Zero / few-shot, CLIP fine-tuné | Décrire une classe en mots (zero-shot, aucun exemple) reconnaît mieux les classes rares qu'un classifieur entraîné sur toutes les photos (0,66 contre 0,34 avec SigLIP 2 fine-tuné) ; classifieur + zero-shot : meilleure exactitude (0,857). SigLIP 2 fine-tuné sur les paires photo-texte : meilleur zero-shot, pas de gain en recherche photo → photo. Substitut texte corrigé de l'écart de modalité : 72 % de la valeur d'une vraie photo, les produits sans photo entrent dans la recherche par image. Fusion à porte et autoencodeur (cours) : pas de gain sur la fusion tardive | `shots.json`, `proxies.json`, `learned_fusion.json`, notebooks `03b`, `03c` |
 
 Un rapport de synthèse de 12 pages, en PDF, reprend ces résultats :
 [`reports/rapport_projet_chanel.pdf`](reports/rapport_projet_chanel.pdf). Il est généré par
@@ -64,6 +66,14 @@ python -m src.nlp.extract --methods mclip_text   # vague d'amélioration
 python -m src.evaluation.improvements_benchmark
 python -m src.modern.extract             # vague 3 : SigLIP 2, DINOv2, Qwen3 (≈ 13 min sur MPS, hors téléchargement)
 python -m src.evaluation.models_benchmark
+python -m src.evaluation.cv              # 5 plis groupés, sans fuite entre quasi-doublons
+python -m src.vision.finetune --cv       # un ResNet50 fine-tuné par pli (≈ 10 min sur MPS)
+python -m src.evaluation.cv_benchmark    # validation croisée des descripteurs : cv.json
+python -m src.evaluation.cv_fusion       # ablation de la fusion image + texte : cv_fusion.json
+python -m src.modern.finetune_siglip     # SigLIP 2 fine-tuné sur les paires photo-texte, un modèle par pli (≈ 12 min)
+python -m src.evaluation.shots           # zero-shot, one-shot, few-shot : shots.json
+python -m src.evaluation.proxies         # substituts texte pour les produits sans photo : proxies.json
+python -m src.evaluation.learned_fusion  # fusion à porte et autoencodeur multimodal : learned_fusion.json
 ```
 
 Les notebooks sont générés et exécutés par des scripts, ce qui les rend relisibles dans git :
@@ -72,6 +82,8 @@ Les notebooks sont générés et exécutés par des scripts, ce qui les rend rel
 python scripts/build_eda_notebook.py
 python scripts/build_visual_notebook.py
 python scripts/build_text_notebook.py
+python scripts/build_fusion_notebook.py
+python scripts/build_shots_notebook.py
 python scripts/build_platform_notebook.py
 ```
 

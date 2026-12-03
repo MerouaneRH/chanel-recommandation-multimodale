@@ -14,6 +14,8 @@ from pathlib import Path
 
 import nbformat as nbf
 
+from eda_quality_cells import CELLS as QUALITY_CELLS
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "notebooks" / "01_eda.ipynb"
 
@@ -239,6 +241,7 @@ key = {
     "prix médian EUR": float(df.price.median()),
 }
 display(pd.Series(key, name="valeur").to_frame())"""),
+*QUALITY_CELLS,
 ("md", """## Synthèse et conséquences pour la suite
 
 **Données.** 1 428 produits et 7 colonnes informatives sur 17 : 7 colonnes sont constantes et 3
@@ -257,7 +260,7 @@ du corpus d'entraînement des modèles textuels, pas du catalogue. Le nom extrai
 longueur moyenne (10 mots) et apporte le type de produit. D'où la décision D2 : comparer `title`
 seul et texte enrichi.
 
-**Images.** 904 produits sur 1 428 (63 %) ont une image ; la couverture va de 89 % (EYEWEAR) à 20 %
+**Images.** 904 produits sur 1 428 (63 %) ont une image ; la couverture va de 89 % (EYEWEAR) à 22 %
 (JEWELRY). FASHION représente 39 % des produits mais 53 % des images. 278 PNG transparents sont
 aplatis sur fond blanc (sinon fond noir). Deux biais visuels majeurs :
 - 174 des 236 produits READY-TO-WEAR avec image partagent une photo de défilé ou de silhouette
@@ -273,9 +276,18 @@ pointent vers l'image d'un autre coloris du même modèle. La rubrique du site c
 `category1_code` pour 1 424 produits ; les 4 exceptions (N°1 DE CHANEL, LE CONCENTRÉ LUMIÈRE) sont
 rangées en SKINCARE mais vendues dans la rubrique maquillage.
 
+**Limites mesurées (section 1.4).** Le déséquilibre est fort en sous-catégorie (Gini 0,63 ; 26
+classes de 10 produits ou moins) et les images manquantes l'aggravent en univers (rapport 5,6 sur le
+catalogue, 19 sur les produits avec photo). Le manque d'image n'est pas aléatoire : il dépend de
+l'univers (χ², V de Cramér 0,55) et du prix ; il n'est donc pas MCAR, et un score mesuré sur la
+galerie image ne vaut pas pour tout le catalogue.
+
 **Pour les parties 2 à 4.** Descripteurs visuels sur les 904 produits avec image (décision D3) ;
 signaler les photos partagées dans l'évaluation et les exclure des requêtes ; relevance mesurée avec
-les deux niveaux de catégorie ; augmentations utiles au fine-tuning, pas à l'extraction."""),
+les deux niveaux de catégorie ; augmentations utiles au fine-tuning, pas à l'extraction. Mesures
+adaptées au déséquilibre : précision normalisée, R-précision, moyenne macro et résultats par taille
+de classe (D4). Validation croisée groupée en 5 plis, sans fuite entre quasi-doublons (D5). Le texte,
+seule modalité presque complète, justifie de tester la fusion image + texte."""),
 ]
 
 

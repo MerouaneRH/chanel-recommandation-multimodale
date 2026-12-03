@@ -9,6 +9,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from notebook_utils import SETUP, write_and_execute
+from cv_cells import text_cells
+from text_readings import READ_CV, READ_RARE, READ_INDUCTIVE, SYNTHESIS, cv_claims_cell
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "notebooks" / "03_text_descriptors.ipynb"
@@ -168,7 +170,7 @@ cost["entraînement (s)"] = [report["methods"][f"{m}|text_enriched"]["fit_second
 display(cost.sort_values("ms/texte"))
 print("ms/texte : encodage en lot des textes uniques, hors chargement du modèle (MPS pour les Transformers)."
       " ms/requête : une requête libre à la fois (encodage + score contre la galerie + top 10), comme dans la plateforme.")"""),
-("md", """## Synthèse
+("md", """## Synthèse de la première analyse (split unique)
 
 Chiffres tirés de `artifacts/metrics/text.json` ; la cellule suivante les vérifie un par un.
 « Pertinent » = même catégorie (approximation, pas de jugement humain).
@@ -260,6 +262,9 @@ claims = {
 bad = {k: (got, want) for k, (got, want) in claims.items() if got != want}
 print(f"{len(claims) - len(bad)} / {len(claims)} chiffres vérifiés")
 assert not bad, bad"""),
+*text_cells(READ_CV, READ_RARE, READ_INDUCTIVE),
+("md", SYNTHESIS),
+("code", cv_claims_cell()),
 ]
 
 

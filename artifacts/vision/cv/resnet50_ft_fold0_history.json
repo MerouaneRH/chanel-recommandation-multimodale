@@ -1,0 +1,89 @@
+{
+  "classes": [
+    "BATH AND BODY",
+    "BRUSHES AND ACCESSORIES",
+    "COCO CRUSH",
+    "COSTUME JEWELRY",
+    "EARRINGS",
+    "EYEGLASSES",
+    "EYES",
+    "FACE",
+    "HANDBAGS",
+    "LIPS",
+    "MEN",
+    "MOISTURIZERS",
+    "OTHER_EYEWEAR",
+    "OTHER_FASHION",
+    "OTHER_JEWELRY",
+    "OTHER_MAKEUP",
+    "OTHER_SKINCARE",
+    "OTHER_WATCHES",
+    "READY-TO-WEAR",
+    "SHOES",
+    "SMALL LEATHER GOODS",
+    "SUNGLASSES",
+    "WATCHES",
+    "WOMEN"
+  ],
+  "n_train": 721,
+  "n_test": 183,
+  "test_unseen_label": 0,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.1153,
+      "train_acc": 0.7434,
+      "test_acc": 0.5301,
+      "seconds": 14.2
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.2181,
+      "train_acc": 0.8932,
+      "test_acc": 0.7596,
+      "seconds": 26.5
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.9427,
+      "train_acc": 0.9528,
+      "test_acc": 0.7814,
+      "seconds": 39.2
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.8188,
+      "train_acc": 0.9695,
+      "test_acc": 0.7814,
+      "seconds": 51.7
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.7557,
+      "train_acc": 0.982,
+      "test_acc": 0.8033,
+      "seconds": 64.0
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.7183,
+      "train_acc": 0.9875,
+      "test_acc": 0.8142,
+      "seconds": 76.4
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.7073,
+      "train_acc": 0.9889,
+      "test_acc": 0.8142,
+      "seconds": 88.8
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.6934,
+      "train_acc": 0.9889,
+      "test_acc": 0.8142,
+      "seconds": 101.1
+    }
+  ]
+}
