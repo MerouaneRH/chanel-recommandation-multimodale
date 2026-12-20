@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from notebook_utils import SETUP, write_and_execute
+from platform_new_cells import CELLS as NEW_CELLS
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "notebooks" / "04_platform_validation.ipynb"
@@ -61,7 +62,11 @@ pd.set_option("display.width", 200, "display.precision", 3, "display.max_colwidt
 cfg = load_config()
 fusion = json.loads(Path("artifacts/metrics/fusion.json").read_text())
 print("commit des métriques :", fusion["git_sha"][:10], "| modifié :", fusion["git_dirty"])
-rec = Recommender()"""),
+# Sections 1 to 3 reproduce the first version of the platform (CLIP image, CLIP texte + FastText, no
+# attribute re-ranking): the defaults have changed since (README), so they are pinned here.
+# Section 4 names its methods explicitly.
+rec = Recommender(image_method="clip_vit_b32", text_method="clip_text+fasttext")
+rec.attr_weight = 0.0"""),
 ("md", """## 1. Choix de α pour la recherche combinée"""),
 ("code", """rows = []
 for key, r in fusion["combined"].items():
@@ -331,6 +336,7 @@ claims = {
 bad = {k: (got, want) for k, (got, want) in claims.items() if got != want}
 print(f"{len(claims) - len(bad)} / {len(claims)} chiffres vérifiés")
 assert not bad, bad"""),
+*NEW_CELLS,
 ]
 
 

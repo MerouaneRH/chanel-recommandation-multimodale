@@ -27,3 +27,13 @@ artifacts/**
 
 # Deposit archives (scripts/build_deposit.py)
 dist/
+
+# Not published: report, presentation decks and oral prep
+reports/rapport_projet_chanel.pdf
+reports/presentation_*
+reports/figures/app_image_search.jpg
+scripts/build_presentation.js
+scripts/build_report.py
+scripts/report_robust.py
+docs/oral_script_*.md
+docs/fiche_revision_*.md

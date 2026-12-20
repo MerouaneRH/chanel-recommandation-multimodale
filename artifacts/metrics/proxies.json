@@ -1,7 +1,7 @@
 {
-  "git_sha": "e5e63b05dd71ba6fe02078d3c23406a450b5f085",
+  "git_sha": "946fc4d68478f68b8878e7c10cc624900abec267",
   "git_dirty": true,
-  "created": "2026-12-03T21:37:19+00:00",
+  "created": "2026-12-03T23:06:48+00:00",
   "protocol": {
     "relevance": "same category2_code (as in the retrieval benchmarks)",
     "fine_tuned": "real use only (in the simulation its queries would be training pairs)",

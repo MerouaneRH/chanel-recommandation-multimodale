@@ -206,6 +206,19 @@ def test_siglip2_photo_substitutes_reach_products_without_photo(rec):
 
 
 @needs_artifacts
+def test_text_search_photos_only_and_previews(rec):
+    out = rec.search_text("sac à main noir en cuir", photos_only=True)
+    assert out.results.image_path.notna().all() and len(out.results) == 10
+    full = rec.search_text("sac à main noir en cuir").results
+    assert full.image_path.isna().any()
+    # previews only come from a photographed product of the same sub-category, never the product itself
+    for r, (twin, kind) in list(rec.photo_twins.items())[:50]:
+        assert isinstance(rec.products.image_path[twin], str) and twin != r
+        assert rec.products.category2_code[twin] == rec.products.category2_code[r]
+        assert kind in ("même modèle, autre coloris", "modèle de la même ligne")
+
+
+@needs_artifacts
 def test_category_prediction_out_of_fold_and_upload(rec):
     from src.data.images import load_rgb
     from src.evaluation.prompts import class_labels
@@ -247,6 +260,8 @@ def test_streamlit_app_runs_all_modes():
     at.text_input[0].set_value("red lipstick").run()
     assert not at.exception
     assert any("produits recommandés" in s.value for s in at.subheader)
+    [c for c in at.sidebar.checkbox if c.label.startswith("Seulement")][0].check().run()
+    assert not at.exception
     # combined mode needs both inputs
     at.sidebar.radio[0].set_value("Recherche combinée").run()
     at.radio(key="comb_src").set_value("Exemple du catalogue").run()

@@ -137,6 +137,7 @@ def css() -> None:
 .card-meta {font-size: 0.76rem; color: #6b6a66; line-height: 1.3;}
 .noimg {aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
         background: #f3f2ee; color: #898781; font-size: 0.8rem; border-radius: 4px;}
+.preview-note {font-size: 0.7rem; font-style: italic; color: #898781; margin-top: -0.4rem;}
 </style>""", unsafe_allow_html=True)
 
 
@@ -148,8 +149,13 @@ def show_results(res: pd.DataFrame, mode: str, text_score: str = "cosinus") -> N
             with col:
                 if isinstance(r.image_path, str):
                     st.image(thumbnail(r.image_path), use_container_width=True)
+                elif isinstance(r.get("preview_path"), str):
+                    st.image(thumbnail(r.preview_path), use_container_width=True)
+                    st.markdown(f'<div class="preview-note">photo absente · aperçu : {r.preview_kind}</div>',
+                                unsafe_allow_html=True)
                 else:
-                    label = "sans photo<br>retrouvé par son texte" if mode == "image" else "pas d'image"
+                    label = ("sans photo<br>retrouvé par son texte" if mode == "image"
+                             else "photo absente<br>du jeu de données")
                     st.markdown(f'<div class="noimg" style="text-align:center">{label}</div>', unsafe_allow_html=True)
                 name = (r.url_name or r.title_clean or r.product_code)[:60]
                 st.markdown(f'<div class="card-title">{r["rank"]}. {name}</div>', unsafe_allow_html=True)
@@ -224,13 +230,18 @@ def main() -> None:
         text_method = pick("Descripteur texte", text_options, LABELS,
                            index=text_options.index(text_default), disabled=mode == "image",
                            key=f"text_method_{mode}")
-        attributes, include_no_image, cross, show_category = False, False, False, False
+        attributes, include_no_image, cross, show_category, photos_only = False, False, False, False, False
         if mode in ("text", "combined"):
             default_attr = rec_default_attributes() and (mode == "combined" or bool(cfg.get("text_attributes", True)))
             attributes = st.checkbox("Reclassement couleur / matière", value=default_attr, key=f"attr_{mode}",
                                      help="Les mots de couleur ou de matière de la requête (allemand, français, "
                                           "anglais) favorisent les produits qui les portent.")
         if mode == "text":
+            photos_only = st.checkbox("Seulement les produits avec photo", value=False,
+                                      help="524 produits (37 %) n'ont pas de photo dans le jeu de données : leurs liens "
+                                           "du site Chanel ne répondent plus depuis le relevé de 2023 et ils ne sont pas "
+                                           "archivés. Cochez pour les écarter ; la recherche couvre alors moins de "
+                                           "produits (par exemple 32 sacs à main sur 61).")
             cross = st.checkbox("Reclassement par cross-encodeur (Qwen3-Reranker)",
                                 value=bool(cfg.get("text_rerank", False)),
                                 help="Un second modèle relit les 30 premiers résultats avec la requête et les "
@@ -278,7 +289,8 @@ def main() -> None:
             if not text.strip():
                 st.info("Saisissez une description du produit recherché.")
                 return
-            out = rec.search_text(text, k=int(k), method=text_method, attributes=attributes, rerank=cross)
+            out = rec.search_text(text, k=int(k), method=text_method, attributes=attributes, rerank=cross,
+                                  photos_only=photos_only)
         else:
             left, right = st.columns(2)
             with left:

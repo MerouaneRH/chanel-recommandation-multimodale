@@ -261,9 +261,34 @@ class Recommender:
         return cosine_matrix(q, self.text_embeddings(method))
 
     # ------------------------------------------------------------------ search
+    @cached_property
+    def photo_twins(self) -> dict[int, tuple[int, str]]:
+        """Preview for a product without photo: the photo of the same model in another colourway
+        (identical name, same sub-category), else of a model of the same line (same first three
+        words of the name, same sub-category); the closest text among candidates is chosen."""
+        from src.modern.extract import load_modern
+        p = self.products
+        T = load_modern("siglip2_text")
+        name = p.url_name.fillna("")
+        line = name.str.split().str[:3].str.join(" ")
+        has = np.zeros(len(p), bool)
+        has[self.image_rows] = True
+        out = {}
+        for r in self.missing_rows:
+            for key, kind in ((name, "même modèle, autre coloris"), (line, "modèle de la même ligne")):
+                cand = np.flatnonzero(has & key.eq(key.iloc[r]).to_numpy() & p.category2_code.eq(p.category2_code.iloc[r]).to_numpy())
+                if key.iloc[r] and len(cand):
+                    out[int(r)] = (int(cand[np.argmax(T[cand] @ T[r])]), kind)
+                    break
+        return out
+
     def _results(self, rows: np.ndarray, scores: dict[str, np.ndarray]) -> pd.DataFrame:
         out = self.products.loc[rows, RESULT_COLUMNS].reset_index(names="row")
         out.insert(0, "rank", np.arange(1, len(rows) + 1))
+        twins = [self.photo_twins.get(int(r)) if not isinstance(pth, str) else None
+                 for r, pth in zip(out.row, out.image_path)]
+        out["preview_path"] = [self.products.image_path[t[0]] if t else None for t in twins]
+        out["preview_kind"] = [t[1] if t else None for t in twins]
         for name, s in scores.items():
             out[name] = s
         return out
@@ -321,12 +346,16 @@ class Recommender:
 
     def search_text(self, text: str, k: int | None = None, method: str | None = None,
                     exclude_rows=None, attributes: bool | None = None,
-                    rerank: bool | None = None) -> SearchResult:
+                    rerank: bool | None = None, photos_only: bool = False) -> SearchResult:
+        """photos_only: leave out the 524 products whose photo is missing from the dataset."""
         t0 = time.perf_counter()
         text = self._check_text(text)
         method = method or self.text_method
         rows = np.arange(len(self.products))
         s = self._exclude(self.text_scores(text, method), rows, exclude_rows)
+        if photos_only:
+            s = s.copy()
+            s[self.missing_rows] = -np.inf
         kind = score_kind(method)
         if attributes is None:
             attributes = bool(self.cfg.get("text_attributes", True))
