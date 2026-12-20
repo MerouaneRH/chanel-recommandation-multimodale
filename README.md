@@ -8,11 +8,50 @@ Le projet explore les données, compare des descripteurs visuels et textuels, pu
 une plateforme Streamlit qui recommande 10 produits à partir d'une image, d'un texte, ou des deux.
 Chaque choix technique s'appuie sur une comparaison chiffrée.
 
-## Résultats principaux
+## Démarrage rapide : lancer le prototype
 
-Pertinence approchée par « même catégorie » (aucune annotation humaine n'existe) ; requêtes tirées
-d'un split de test jamais utilisé pour entraîner ou régler. Les chiffres viennent des fichiers
-`artifacts/metrics/*.json`, qui enregistrent le commit qui les a produits.
+Le prototype est l'application Streamlit `app/app.py`. Elle a besoin des images et des vecteurs
+pré-calculés, trop lourds pour git : ils sont fournis à part avec le rendu, dans
+`donnees_et_vecteurs.zip`.
+
+```bash
+git clone https://github.com/MerouaneRH/chanel-recommandation-multimodale.git
+cd chanel-recommandation-multimodale
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+unzip /chemin/vers/donnees_et_vecteurs.zip      # crée data/ et artifacts/ à la racine du dépôt
+streamlit run app/app.py
+```
+
+L'application s'ouvre dans le navigateur. Au premier lancement, les modèles SigLIP 2 et Qwen3-VL
+sont téléchargés depuis Hugging Face (quelques Go) ; la première requête prend ensuite 10 à 30 s,
+les suivantes moins de 0,1 s.
+
+Sans ce paquet, toutes les données se reconstruisent avec les commandes de la section
+« Reproduire les résultats » (plusieurs heures).
+
+## Résultats finaux
+
+Validation croisée à 5 plis groupés (aucun quasi-doublon des deux côtés). Mesure : P@10
+sous-catégorie, la part des 10 résultats qui appartiennent à la même sous-catégorie que la
+requête. Chiffres tirés de `artifacts/metrics/cv.json`, `cv_fusion.json`, `shots.json` et
+`proxies.json`.
+
+| Question | Modèle retenu | Score | Pourquoi |
+|---|---|---|---|
+| Image | SigLIP 2 | 0,708 (univers 0,952) | le meilleur sans entraînement ; la version fine-tunée (0,713) reste dans la variation entre plis (± 0,036) |
+| Texte | Qwen3-VL-Embedding | 0,767 (univers 0,980) | le meilleur, et multilingue : bon univers pour 93 % des requêtes en français, contre 60 % pour CLIP |
+| Image + texte | fusion tardive SigLIP 2 + Qwen3-VL | 0,789 | au-dessus du texte seul (0,770), gain significatif (IC 95 % [+0,012 ; +0,026]) |
+| Produits sans photo (37 %) | substitut texte dans l'espace image | 72 % de l'écart comblé | les 524 produits sans photo restent trouvables, sans image inventée |
+| Classes rares (≤ 10 produits) | zero-shot (classe décrite en mots) | 0,61 contre 0,34 | catégorie prédite dans l'application : 85,7 % d'exactitude |
+
+## Historique des vagues de travail
+
+Les lignes ci-dessous retracent chaque étape dans l'ordre. Les premières utilisaient un split
+train/test unique ; la validation croisée groupée (ligne 7) a ensuite corrigé certains chiffres,
+par exemple le ResNet50 fine-tuné passe de 0,738 à 0,694 sans fuite. Les chiffres de référence sont
+ceux de la section « Résultats finaux ».
 
 | Partie | Résultat | Détail |
 |---|---|---|
@@ -25,9 +64,7 @@ d'un split de test jamais utilisé pour entraîner ou régler. Les chiffres vien
 | 7. Validation croisée | 5 plis groupés (aucun quasi-doublon des deux côtés), mesures adaptées au déséquilibre (précision normalisée, macro, classes rares), analyse des images manquantes (non aléatoires : χ², V de Cramér 0,55) ; la fusion image + texte gagne en sous-catégorie pour les 5 paires testées (jusqu'à +0,077, IC 95 % hors de 0), surtout sur les classes rares, et rend accessibles les 524 produits sans photo | `artifacts/metrics/cv.json`, `cv_fusion.json`, notebook `03b_fusion_multimodale.ipynb` |
 | 8. Zero / few-shot, CLIP fine-tuné | Décrire une classe en mots (zero-shot, aucun exemple) reconnaît mieux les classes rares qu'un classifieur entraîné sur toutes les photos (0,66 contre 0,34 avec SigLIP 2 fine-tuné) ; classifieur + zero-shot : meilleure exactitude (0,857). SigLIP 2 fine-tuné sur les paires photo-texte : meilleur zero-shot, pas de gain en recherche photo → photo. Substitut texte corrigé de l'écart de modalité : 72 % de la valeur d'une vraie photo, les produits sans photo entrent dans la recherche par image. Fusion à porte et autoencodeur (cours) : pas de gain sur la fusion tardive | `shots.json`, `proxies.json`, `learned_fusion.json`, notebooks `03b`, `03c` |
 
-Un rapport de synthèse de 12 pages, en PDF, reprend ces résultats :
-[`reports/rapport_projet_chanel.pdf`](reports/rapport_projet_chanel.pdf). Il est généré par
-`python scripts/build_report.py`, qui lit tous ses chiffres dans les fichiers de métriques.
+Le rapport de synthèse (PDF) est rendu séparément.
 
 Le cahier des charges, avec la référence de page de chaque exigence, est dans
 [`docs/cahier_des_charges.md`](docs/cahier_des_charges.md).
@@ -150,8 +187,9 @@ docs/                         cahier des charges, audit de l'environnement
 tests/                        tests pytest
 ```
 
-Les données brutes, les images et les embeddings ne sont pas versionnés : les commandes ci-dessus
-les reconstruisent.
+Les données brutes, les images et les embeddings ne sont pas versionnés : ils sont fournis dans
+`donnees_et_vecteurs.zip` (voir « Démarrage rapide »), ou reconstruits par les commandes de la
+section « Reproduire les résultats ».
 
 ## Limites connues
 
